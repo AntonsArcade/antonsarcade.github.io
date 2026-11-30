@@ -198,11 +198,12 @@ const SP=SPT.map((a,i)=>({id:i,biome:a[0],name:a[1],tier:a[2],kind:a[3],c1:a[4],
 const BSP=BIOMES.map(()=>[]);SP.forEach(s=>BSP[s.biome].push(s.id));SP.forEach(s=>{s.k=BSP[s.biome].indexOf(s.id);s.mult=1+.35*s.k});
 const WEAPONS=[{id:'fist',n:'Fists',r:3.5,stun:1.2,cd:.5,need:-1},{id:'bat',n:'Wooden Bat',r:5.5,stun:3,cd:.55,need:0},{id:'axe',n:'Battle Axe',r:7,stun:4,cd:.6,need:2},{id:'katana',n:'Katana',r:9,stun:5,cd:.35,need:5},{id:'hammer',n:'Thunder Hammer',r:11,stun:7,cd:.7,need:8},{id:'scythe',n:'Void Scythe',r:14,stun:9,cd:.4,need:11},
 {id:'spear',n:'Crystal Spear',r:16,stun:10,cd:.4,need:17,col:0x6ae8ff},{id:'trident',n:'Abyss Trident',r:18,stun:11,cd:.38,need:23,col:0x1a8aff},{id:'laser',n:'Laser Blade',r:20,stun:12,cd:.3,need:29,col:0xff2a6a},
-{id:'gauntlet',n:'Gravity Gauntlet',r:23,stun:14,cd:.45,need:35,col:0x8a4aff},{id:'starblade',n:'Star Blade',r:27,stun:16,cd:.3,need:41,col:0xfff0a0},{id:'omegacannon',n:'Omega Cannon',r:32,stun:19,cd:.5,need:46,col:0xff4a4a},{id:'infinity',n:'Infinity Edge',r:40,stun:24,cd:.25,need:49,col:0xffffff}];
+{id:'gauntlet',n:'Gravity Gauntlet',r:23,stun:14,cd:.45,need:35,col:0x8a4aff},{id:'starblade',n:'Star Blade',r:27,stun:16,cd:.3,need:41,col:0xfff0a0},{id:'omegacannon',n:'Omega Cannon',r:32,stun:19,cd:.5,need:46,col:0xff4a4a},{id:'infinity',n:'Infinity Edge',r:40,stun:24,cd:.25,need:49,col:0xffffff},
+{id:'megasword',n:'Super Long Sword',r:120,stun:30,cd:.4,need:-2,cost:2e25,col:0xbff4ff}];
 const TRAILS=[{id:'none',n:'No Trail',cost:0},{id:'spark',n:'Sparkle',cost:300},{id:'fire',n:'Flame',cost:5000},{id:'ice',n:'Frost',cost:60000},{id:'slime',n:'Slime',cost:8e5},{id:'stars',n:'Stardust',cost:1.5e7},{id:'rainbow',n:'Rainbow',cost:4e8},{id:'void',n:'Void Rift',cost:1e10}];
 const UPG={spd:{n:'Speed Boost',d:'+1.3 run speed',max:1000,f:L=>40*Math.pow(1.12,Math.min(L,150))*Math.pow(1.045,Math.max(0,L-150))},
 luck:{n:'Egg Luck',d:'Rarer species, more mutations & Huge eggs',base:3000,g:2.1,max:30},spawns:{n:'Egg Nests',d:'+1 wild egg in every biome',base:8000,g:2.5,max:10},magnet:{n:'Egg Magnet',d:'Bigger egg pickup range',base:4000,g:1.9,max:20},
-slots:{n:'Pen Slots',d:'+1 pet slot (max 16)',base:400,g:2.2,max:12},hatch:{n:'Hatch Speed',d:'-8% hatch time',base:1500,g:2.1,max:30},carry:{n:'Carry Strength',d:'Less slowdown while carrying eggs',base:2000,g:2.6,max:20},boost:{n:'Pet Treats',d:'+15% cash from all pets',f:L=>5000*Math.pow(2.6,L),max:40}};
+bag:{n:'Egg Bag',d:'+1 egg carried at once (max 10 eggs)',f:L=>20000*Math.pow(6,L),max:9},slots:{n:'Pen Slots',d:'+1 pet slot (max 16)',base:400,g:2.2,max:12},hatch:{n:'Hatch Speed',d:'-8% hatch time',base:1500,g:2.1,max:30},carry:{n:'Carry Strength',d:'Less slowdown while carrying eggs',base:2000,g:2.6,max:20},boost:{n:'Pet Treats',d:'+15% cash from all pets',f:L=>5000*Math.pow(2.6,L),max:40}};
 const TN=['Basic','Turbo','Quantum','Plasma','Cosmic','Stellar','Galactic','Infinity','Nebula','Pulsar','Quasar','Singularity','Chrono','Dream','Mirror','Solar','Divine','Genesis','Void','Omega','Paradox','Eternal','Absolute','Origin'],TR0=[[1,0],[4,3000],[20,250000],[100,2e7],[500,1.5e9],[2500,1e11],[12000,8e12],[60000,6e14]];
 const TREAD=TN.map((n,i)=>({n:n+' Treadmill',rate:i<8?TR0[i][0]:Math.round(60000*Math.pow(4.2,i-7)),cost:i<8?TR0[i][1]:6e14*Math.pow(5.8,i-7)}));
 const RIVALS=['xX_Speedy_Xx','EggHunter99','NoobSlayer','PixelPanda','TurboTina','Zorp','DragonDad','Sir Omelette'];
@@ -215,9 +216,9 @@ const nestZ=b=>-(80+BSTEP*b);
 
 /* ================= STATE ================= */
 const SAVE_KEY='steal_an_egg_v1';
-function defState(){return{cash:0,spd:0,train:0,txp:0,upg:{slots:0,hatch:0,carry:0,boost:0,luck:0,spawns:0,magnet:0},slots:[],idx:{},trails:['none'],trail:'none',weapons:['fist'],weapon:'fist',treads:[1,0,0],best:0,last:Date.now(),eggs:0}}
+function defState(){return{cash:0,spd:0,train:0,txp:0,upg:{slots:0,hatch:0,carry:0,boost:0,luck:0,spawns:0,magnet:0,bag:0},slots:[],idx:{},trails:['none'],trail:'none',weapons:['fist'],weapon:'fist',treads:[1,0,0],best:0,last:Date.now(),eggs:0,g2own:0,g2on:0}}
 function loadS(){try{const j=JSON.parse(localStorage.getItem(SAVE_KEY));if(j){const d=defState();return Object.assign(d,j,{upg:Object.assign(d.upg,j.upg||{})})}}catch(e){}return defState()}
-let S=loadS();while(S.slots.length<16)S.slots.push(null);while(S.treads.length<TREAD.length)S.treads.push(0);
+let S=loadS();while(S.slots.length<16)S.slots.push(null);while(S.treads.length<TREAD.length)S.treads.push(0);S.slots.forEach(x=>{if(x)delete x.lock});
 function save(){S.last=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 const petCps=s=>TIERS[SP[s.sp].tier].base*SP[s.sp].mult*(s.mut!=null?MUTS[s.mut].m:1)*s.w;
 const trailIdx=()=>Math.max(0,TRAILS.findIndex(t=>t.id===S.trail));
@@ -398,10 +399,11 @@ function weaponMesh(id){const g=new THREE.Group(),w=cm(0x8a5a2a),st=cm(0xc8d0d8)
  else if(id==='katana'){M(GY,cm(0x222222),.08,.6,.08,0,.3,0,g);M(GB,cm(0xffc030),.45,.06,.22,0,.62,0,g);M(GB,cm(0xeaf4ff),.08,2.4,.03,0,1.85,0,g)}
  else if(id==='hammer'){M(GY,w,.08,2.2,.08,0,1.1,0,g);M(GB,cm(0x7a7a88),1,.8,.8,0,2.2,0,g);M(GB,em(0x4aa8ff,.8),1.05,.2,.85,0,2.2,0,g)}
  else if(id==='scythe'){M(GY,cm(0x4a2a6a),.07,2.6,.07,0,1.3,0,g);const b=M(GB,em(0xa84aff,.9),1.4,.14,.08,.6,2.6,0,g);b.rotation.z=.35}
+ else if(id==='megasword'){M(GY,cm(0x333344),.12,.8,.12,0,.4,0,g);M(GB,em(0xffd84a,.8),1.6,.2,.4,0,.9,0,g);M(GB,em(0xbff4ff,.9),.35,16,.1,0,9,0,g)}
  else{const w2=WEAPONS.find(x=>x.id===id),cc=w2&&w2.col||0xffffff;M(GY,cm(0x333344),.08,.7,.08,0,.35,0,g);M(GB,em(cc,.9),.14,2.2,.14,0,1.8,0,g);M(GB,em(cc,.6),.9,.1,.2,0,.8,0,g)}
  return g}
 const player=buildPlayer();scene.add(player.g);
-const P={pos:player.g.position,yaw:0,vx:0,vz:0,carry:null,stun:0,swing:0,cd:0,tread:-1,treadCd:0,phase:0,noDep:0,shake:0};
+const P={pos:player.g.position,yaw:0,vx:0,vz:0,carry:[],stun:0,swing:0,cd:0,tread:-1,treadCd:0,phase:0,noDep:0,shake:0};
 P.pos.set(0,0,22);
 function setWeaponVisual(){if(player.wm){player.hand.remove(player.wm);player.wm=null}if(S.weapon!=='fist'){const w=weaponMesh(S.weapon);w.rotation.x=Math.PI/2;player.hand.add(w);player.wm=w}}
 
@@ -480,12 +482,14 @@ function buildGuards(){BIOMES.forEach((b,bi)=>{const n=bi<5?2:3;for(let k=0;k<n;
  const a=k/n*Math.PI*2,hx=Math.cos(a)*14,hz=nestZ(bi)+Math.sin(a)*14;mesh.position.set(hx,0,hz);scene.add(mesh);
  const lb=label('⚠ '+b.gn,'#ff6a6a','',.8);lb.position.y=5.5;mesh.add(lb);
  const stars=new THREE.Group();stars.position.y=5;stars.visible=false;for(let i=0;i<3;i++){const a2=i*2.1;M(GS,em(0xffe040,1),.25,.25,.25,Math.cos(a2)*.9,0,Math.sin(a2)*.9,stars)}mesh.add(stars);
- guards.push({b:bi,mesh,stars,sc,home:new THREE.Vector3(hx,0,hz),cz:nestZ(bi),state:'patrol',stun:0,cool:0,tx:hx,tz:hz,speed:11+bi*3,wt:Math.random()*3})}})}
+ guards.push({b:bi,k,mesh,stars,sc,home:new THREE.Vector3(hx,0,hz),cz:nestZ(bi),state:'patrol',stun:0,cool:0,tx:hx,tz:hz,speed:11+bi*3,wt:Math.random()*3})}})}
 
 /* ================= UI HELPERS ================= */
 function toast(t,ms){const d=document.createElement('div');d.className='toast';d.innerHTML=t;const c=$('toasts');c.appendChild(d);while(c.children.length>4)c.removeChild(c.firstChild);setTimeout(()=>d.remove(),ms||3200)}
 let popT;function popup(html,ms){const p=$('popup');p.innerHTML=html;p.classList.add('show');clearTimeout(popT);popT=setTimeout(()=>p.classList.remove('show'),ms||3500)}
-function showCarry(){const c=$('carry');if(!P.carry){c.style.display='none';return}const e=P.carry,t=TIERS[SP[e.sp].tier];c.style.display='block';c.style.borderColor=t.c;c.innerHTML=`🥚 Carrying <span style="color:${t.c}">${eggDesc(e)}</span><br><small>Run back to your pen! (south, west side)</small>`}
+const carryCap=()=>1+(S.upg.bag||0);
+function restack(){P.carry.forEach((e,i)=>e.mesh.position.set(0,2.4+i*.85,-.95))}
+function showCarry(){const c=$('carry'),n=P.carry.length;if(!n){c.style.display='none';return}const best=P.carry.reduce((a,e)=>SP[e.sp].tier>SP[a.sp].tier?e:a),t=TIERS[SP[best.sp].tier];c.style.display='block';c.style.borderColor=t.c;c.innerHTML=`🥚 Carrying ${n}/${carryCap()} — best: <span style="color:${t.c}">${eggDesc(best)}</span><br><small>${n<carryCap()?'Grab more, or run':'Bag full — run'} back to your pen! (south, west side)</small>`}
 
 /* ================= GAME LOGIC ================= */
 let time=0,nightT=NIGHT,rivalT=10,ensT=0,camYaw=0,camPitch=.42,skyCol=new THREE.Color(0x8fd3ff),curBiome=-1,started=false;
@@ -493,30 +497,30 @@ const keys={},joy={x:0,y:0};
 const freeSlot=()=>{for(let i=0;i<slotCount();i++)if(!S.slots[i])return i;return-1};
 const inPen=p=>p.x>-48&&p.x<-12&&p.z>5&&p.z<40;
 function segDist(ax,az,bx,bz,px,pz){const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz;let t=l>0?((px-ax)*dx+(pz-az)*dz)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(ax+dx*t-px,az+dz*t-pz)}
-function carrySlow(){if(!P.carry)return 1;const e=P.carry;return Math.min(.97,Math.max(.45,.88-SP[e.sp].tier*.025-(e.huge?.08:0)+S.upg.carry*.025))}
-function pickup(e){taken.add(e.id);if(ONLINE)net('take',{id:e.id,n:NAME});P.carry=e;e.carried=true;scene.remove(e.mesh);player.g.add(e.mesh);e.mesh.position.set(0,2.4,-.95);e.mesh.scale.setScalar(.55);e.mesh.rotation.set(0,0,0);if(e.beam)e.beam.visible=false;
+function carrySlow(){const n=P.carry.length;if(!n)return 1;const mt=Math.max(...P.carry.map(e=>SP[e.sp].tier)),hg=P.carry.some(e=>e.huge);return Math.min(.97,Math.max(.4,.88-mt*.025-(hg?.08:0)+S.upg.carry*.025-(n-1)*.025))}
+function pickup(e){taken.add(e.id);if(ONLINE)net('take',{id:e.id,n:NAME});P.carry.push(e);e.carried=true;scene.remove(e.mesh);player.g.add(e.mesh);e.mesh.scale.setScalar(.5);e.mesh.rotation.set(0,0,0);if(e.beam)e.beam.visible=false;restack();
  beep(520,.15,'triangle',.06,1.6);toast(`🥚 Grabbed a <b style="color:${TIERS[SP[e.sp].tier].c}">${eggDesc(e)}</b>! RUN!`);showCarry();emit(P.pos.x,2,P.pos.z,0xffffff,12,6,.6,1,4,3)}
-function dropEgg(){const e=P.carry;if(!e)return;taken.delete(e.id);if(ONLINE)net('ret',{id:e.id});player.g.remove(e.mesh);e.mesh.scale.setScalar(e.hs);e.mesh.position.copy(e.home);e.mesh.rotation.set(0,0,0);if(e.beam)e.beam.visible=true;scene.add(e.mesh);e.carried=false;P.carry=null;showCarry()}
-function deposit(){const i=freeSlot();if(i<0){toast('🐾 Pen is full! Sell a pet (Menu → Pets) or buy more slots.');P.noDep=3;return}
- const e=P.carry;player.g.remove(e.mesh);eggs.splice(eggs.indexOf(e),1);const sp=SP[e.sp];
- S.slots[i]={sp:e.sp,mut:e.mut,huge:e.huge,w:e.w,col:e.col,prog:0,total:(4+sp.tier*3)*Math.pow(.92,S.upg.hatch),hatched:false};
- P.carry=null;S.eggs++;rebuildSlot(i);beep(440,.1,'triangle',.06,2);toast('✅ Egg safe in your pen! Hatching…');showCarry();save()}
+function dropEgg(){for(const e of P.carry){taken.delete(e.id);if(ONLINE)net('ret',{id:e.id});player.g.remove(e.mesh);e.mesh.scale.setScalar(e.hs);e.mesh.position.copy(e.home);e.mesh.rotation.set(0,0,0);if(e.beam)e.beam.visible=true;scene.add(e.mesh);e.carried=false}P.carry=[];showCarry()}
+function deposit(){let n=0;while(P.carry.length){const i=freeSlot();if(i<0)break;const e=P.carry.shift();player.g.remove(e.mesh);eggs.splice(eggs.indexOf(e),1);const sp=SP[e.sp];
+ S.slots[i]={sp:e.sp,mut:e.mut,huge:e.huge,w:e.w,col:e.col,prog:0,total:(4+sp.tier*3)*Math.pow(.92,S.upg.hatch),hatched:false};S.eggs++;rebuildSlot(i);n++}
+ if(!n){toast('🐾 Pen is full! Sell a pet (Menu → Pets) or buy more slots.');P.noDep=3;return}
+ restack();beep(440,.1,'triangle',.06,2);toast(`✅ ${n} egg${n>1?'s':''} safe in your pen! Hatching…`);if(P.carry.length){toast(`🐾 Pen full — still carrying ${P.carry.length} egg(s)`);P.noDep=3}showCarry();save()}
 function hatch(i){const s=S.slots[i];s.hatched=true;s.prog=s.total;S.idx[s.sp]=1;rebuildSlot(i);const sp=SP[s.sp],t=TIERS[sp.tier],[x,z]=slotPos(i);
  for(let k=0;k<30;k++)emit(x,3,z,new THREE.Color().setHSL(Math.random(),1,.6),1,10,1.2,1.2,6,6);beep(660,.25,'triangle',.07,2);setTimeout(()=>beep(990,.3,'triangle',.07,1.5),150);
  popup(`<div style="opacity:.8">You hatched</div><div class="t" style="color:${t.c}">${s.huge?'HUGE ':''}${s.mut!=null?MUTS[s.mut].n+' ':''}${sp.name}!</div><div style="color:${t.c};font-weight:800">${t.n}${s.mut!=null?' • ×'+MUTS[s.mut].m+' mutation':''}</div><div style="margin-top:6px;color:#7dff8a;font-weight:800">+$${fmt(petCps(s)*cpsMult())}/sec</div>`);
  checkWeapons();save()}
 function checkWeapons(){for(const w of WEAPONS){if(w.need<0||S.weapons.includes(w.id))continue;if(BSP[w.need].every(id=>S.idx[id])){S.weapons.push(w.id);toast(`🗡️ <b>${w.n}</b> unlocked — ${BIOMES[w.need].n} index complete!`,5000);beep(880,.3,'sawtooth',.05,1.5)}}}
-function caught(g){const lost=!!P.carry;if(lost)dropEgg();P.stun=1.4;const dx=P.pos.x-g.mesh.position.x,dz=P.pos.z-g.mesh.position.z,l=Math.hypot(dx,dz)||1;P.pos.x+=dx/l*12;P.pos.z+=dz/l*12;P.vx=P.vz=0;g.cool=3;g.state='return';P.shake=.6;
- toast(lost?'💥 Caught by the guardian! You dropped the egg!':'💥 Caught by the guardian!');beep(120,.3,'sawtooth',.08,.5);emit(P.pos.x,2,P.pos.z,0xff4040,16,8,.6,1,4,3)}
+function caught(g){const lost=P.carry.length>0;if(lost)dropEgg();P.stun=1.4;const dx=P.pos.x-g.mesh.position.x,dz=P.pos.z-g.mesh.position.z,l=Math.hypot(dx,dz)||1;P.pos.x+=dx/l*12;P.pos.z+=dz/l*12;P.vx=P.vz=0;g.cool=3;g.state='return';P.shake=.6;
+ toast(lost?'💥 Caught by the guardian! You dropped your eggs!':'💥 Caught by the guardian!');beep(120,.3,'sawtooth',.08,.5);emit(P.pos.x,2,P.pos.z,0xff4040,16,8,.6,1,4,3)}
 function swing(){if(P.cd>0||P.stun>0||P.tread>=0)return;const w=WEAPONS.find(x=>x.id===S.weapon)||WEAPONS[0];P.cd=w.cd;P.swing=.3;beep(300,.12,'sawtooth',.04,.6);let hit=0;
- for(const g of guards){const d=Math.hypot(g.mesh.position.x-P.pos.x,g.mesh.position.z-P.pos.z);if(d<w.r+g.sc){g.stun=w.stun;g.state='return';g.cool=w.stun+1;hit++;const dx=g.mesh.position.x-P.pos.x,dz=g.mesh.position.z-P.pos.z,l=Math.hypot(dx,dz)||1;g.mesh.position.x+=dx/l*5;g.mesh.position.z+=dz/l*5;emit(g.mesh.position.x,3,g.mesh.position.z,0xffe040,14,8,.5,1,3,3)}}
+ for(const g of guards){if(S.g2on&&g.k>=2)continue;const d=Math.hypot(g.mesh.position.x-P.pos.x,g.mesh.position.z-P.pos.z);if(d<w.r+g.sc){g.stun=w.stun;g.state='return';g.cool=w.stun+1;hit++;const dx=g.mesh.position.x-P.pos.x,dz=g.mesh.position.z-P.pos.z,l=Math.hypot(dx,dz)||1;g.mesh.position.x+=dx/l*5;g.mesh.position.z+=dz/l*5;emit(g.mesh.position.x,3,g.mesh.position.z,0xffe040,14,8,.5,1,3,3)}}
  emit(P.pos.x+Math.sin(P.yaw)*3,2.5,P.pos.z+Math.cos(P.yaw)*3,0xffffff,6,3,.3,.8,0,0);if(hit){beep(180,.15,'square',.07,.5);P.shake=.25}}
 function rivalSteal(){const c=eggs.filter(e=>!e.carried&&Math.hypot(e.mesh.position.x-P.pos.x,e.mesh.position.z-P.pos.z)>35);if(!c.length)return;let tot=0;const ws=c.map(e=>{const w=Math.pow(SP[e.sp].tier+1,1.3);tot+=w;return w});let r=Math.random()*tot,i=0;while(i<c.length-1&&r>ws[i]){r-=ws[i];i++}
  const e=c[i];taken.add(e.id);emit(e.mesh.position.x,2,e.mesh.position.z,0xffffff,14,8,.7,1.2,3,3);scene.remove(e.mesh);eggs.splice(eggs.indexOf(e),1);
  if(SP[e.sp].tier>=3||e.mut!=null)toast(`🏃 <b>${RIVALS[(Math.random()*RIVALS.length)|0]}</b> stole a ${eggDesc(e)} in ${BIOMES[e.b].n}!`,3500)}
 function banner(t){popup(`<div class="t">${t}</div>`,2600)}
-function goHome(){if(P.carry){toast("Can't teleport while carrying an egg!");return}P.pos.set(0,0,22);P.vx=P.vz=0;P.tread=-1;beep(500,.2,'sine',.05,2)}
-function tp(b){if(P.carry){toast("Can't teleport while carrying an egg!");return}if(b<0)goHome();else{P.pos.set(0,0,nestZ(b)+BSTEP/2-3);P.vx=P.vz=0;P.tread=-1;beep(500,.2,'sine',.05,2)}closeMenu()}
+function goHome(){if(P.carry.length){toast("Can't teleport while carrying an egg!");return}P.pos.set(0,0,22);P.vx=P.vz=0;P.tread=-1;beep(500,.2,'sine',.05,2)}
+function tp(b){if(P.carry.length){toast("Can't teleport while carrying an egg!");return}if(b<0)goHome();else{P.pos.set(0,0,nestZ(b)+BSTEP/2-3);P.vx=P.vz=0;P.tread=-1;beep(500,.2,'sine',.05,2)}closeMenu()}
 function applyAway(){const el=Math.min((Date.now()-S.last)/1000,43200);if(el<8)return 0;let earn=0;const mult=cpsMult();
  for(let i=0;i<16;i++){const s=S.slots[i];if(!s)continue;if(s.hatched)earn+=petCps(s)*mult*el;else{s.prog+=el;if(s.prog>=s.total){const ex=s.prog-s.total;s.hatched=true;s.prog=s.total;S.idx[s.sp]=1;earn+=petCps(s)*mult*ex}}}
  S.cash+=earn;S.last=Date.now();if(started)refreshAll();checkWeapons();return earn}
@@ -556,12 +560,12 @@ function update(dt){
   P.pos.x=Math.max(-70,Math.min(110,P.pos.x));P.pos.z=Math.max(-(40+BSTEP*BIOMES.length)+3,Math.min(72,P.pos.z));P.pos.y=0;
   spd=Math.hypot(P.vx,P.vz);moving=spd>1;if(spd>1.5)P.yaw+=((a=>Math.atan2(Math.sin(a),Math.cos(a)))(Math.atan2(P.vx,P.vz)-P.yaw))*Math.min(1,dt*12);
   P.phase+=dt*Math.min(16,3+spd*.4);
-  if(P.treadCd<=0&&!P.carry&&P.stun<=0)for(let i=0;i<TREAD.length;i++)if(S.treads[i]){const t=TREAD[i].g.position;if(Math.abs(P.pos.x-t.x)<3.2&&Math.abs(P.pos.z-t.z)<5.2){P.tread=i;P.armed=false;P.vx=P.vz=0;toast('🏃 Training on the '+TREAD[i].n+' — let go of the keys, then move to step off')}}
+  if(P.treadCd<=0&&!P.carry.length&&P.stun<=0)for(let i=0;i<TREAD.length;i++)if(S.treads[i]){const t=TREAD[i].g.position;if(Math.abs(P.pos.x-t.x)<3.2&&Math.abs(P.pos.z-t.z)<5.2){P.tread=i;P.armed=false;P.vx=P.vz=0;toast('🏃 Training on the '+TREAD[i].n+' — let go of the keys, then move to step off')}}
  }
  // player anim
  player.g.rotation.y=P.yaw;const sw=moving?Math.sin(P.phase)*.8*Math.min(1,spd/6):0;
  player.legL.rotation.x=sw;player.legR.rotation.x=-sw;player.armL.rotation.x=-sw;
- if(P.swing>0){const k=1-P.swing/.3;player.armR.rotation.x=-2.6+2.4*k}else player.armR.rotation.x=P.carry?-1.1:sw;
+ if(P.swing>0){const k=1-P.swing/.3;player.armR.rotation.x=-2.6+2.4*k}else player.armR.rotation.x=P.carry.length?-1.1:sw;
  player.g.position.y=(P.tread>=0?.5:0)+(moving?Math.abs(Math.sin(P.phase))*.15:0);
  if(P.stun>0)player.g.rotation.z=Math.sin(time*30)*.1;else player.g.rotation.z=0;
  // trail
@@ -577,14 +581,14 @@ function update(dt){
  const nb=P.pos.z<-40?Math.min(BIOMES.length-1,Math.floor((-P.pos.z-40)/BSTEP)):-1;if(nb!==curBiome){curBiome=nb;if(nb>S.best)S.best=nb;$('biomeName').textContent=nb<0?'🏠 Base Camp':`${nb+1}. ${BIOMES[nb].n}`}
  // eggs
  for(const e of eggs){if(e.carried)continue;const m=e.mesh;m.rotation.y+=dt*.6;m.position.y=Math.sin(time*2+e.ph)*.15;if(m.userData.orbit)m.userData.orbit.rotation.y+=dt*1.2;
-  if(!P.carry&&P.stun<=0&&P.tread<0&&Math.abs(m.position.z-P.pos.z)<60){if(segDist(P.ox,P.oz,P.pos.x,P.pos.z,m.position.x,m.position.z)<e.r+S.upg.magnet*.6)pickup(e)}}
- if(P.carry&&P.noDep<=0&&inPen(P.pos))deposit();
- if(P.carry){const m=P.carry.mesh;m.rotation.y+=dt*2}
+  if(P.carry.length<carryCap()&&P.stun<=0&&P.tread<0&&Math.abs(m.position.z-P.pos.z)<60){if(segDist(P.ox,P.oz,P.pos.x,P.pos.z,m.position.x,m.position.z)<e.r+S.upg.magnet*.6)pickup(e)}}
+ if(P.carry.length&&P.noDep<=0&&inPen(P.pos))deposit();
+ for(const e of P.carry)e.mesh.rotation.y+=dt*2;
  // guardians
  const safe=P.pos.z>-38;
- for(const g of guards){const m=g.mesh;if(Math.abs(g.cz-P.pos.z)>BSTEP*4){m.visible=false;continue}m.visible=true;const gx=m.position.x,gz=m.position.z;g.stun-=dt;g.cool-=dt;
+ for(const g of guards){const m=g.mesh;if((S.g2on&&g.k>=2)||Math.abs(g.cz-P.pos.z)>BSTEP*4){m.visible=false;continue}m.visible=true;const gx=m.position.x,gz=m.position.z;g.stun-=dt;g.cool-=dt;
   if(g.stun>0){g.stars.visible=true;g.stars.rotation.y+=dt*4;animC(m,time,false);continue}g.stars.visible=false;
-  const d=Math.hypot(P.pos.x-gx,P.pos.z-gz),aggro=(24+g.b*1.5)*(P.carry?1.35:1);let tx,tz,sp=0;
+  const d=Math.hypot(P.pos.x-gx,P.pos.z-gz),aggro=(24+g.b*1.5)*(P.carry.length?1.35:1);let tx,tz,sp=0;
   if(g.state==='patrol'){g.wt-=dt;if(g.wt<=0){g.wt=2+Math.random()*3;const a=Math.random()*6.28,r=Math.random()*24;g.tx=g.home.x+Math.cos(a)*r;g.tz=g.cz+Math.sin(a)*r}tx=g.tx;tz=g.tz;sp=g.speed*.3;
    if(d<aggro&&!safe&&P.stun<=0&&g.cool<=0&&P.tread<0)g.state='chase'}
   else if(g.state==='chase'){tx=P.pos.x;tz=P.pos.z;sp=g.speed;
@@ -600,7 +604,7 @@ function update(dt){
  // sky
  const tc=new THREE.Color(curBiome<0?0x8fd3ff:BIOMES[curBiome].s);skyCol.lerp(tc,Math.min(1,dt*2));const bg=skyCol.clone().multiplyScalar(.35+.65*lf);scene.fog.color.copy(bg);renderer.setClearColor(bg);
  updMut(dt);updParts(dt);
- if(ONLINE){updateRemotes(dt);netT-=dt;netIdle+=dt;if(netT<=0){netT=.15;const x=+P.pos.x.toFixed(1),z=+P.pos.z.toFixed(1),yw=+P.yaw.toFixed(2),ce=P.carry?P.carry.id:null;if(x!==lastN.x||z!==lastN.z||yw!==lastN.yw||ce!==lastN.ce||netIdle>1){lastN={x,z,yw,ce};netIdle=0;net('pos',{n:NAME,x,z,yw,ce})}}}
+ if(ONLINE){updateRemotes(dt);netT-=dt;netIdle+=dt;if(netT<=0){netT=.15;const x=+P.pos.x.toFixed(1),z=+P.pos.z.toFixed(1),yw=+P.yaw.toFixed(2),ce=P.carry.length?P.carry.map(e=>e.id).join(','):null;if(x!==lastN.x||z!==lastN.z||yw!==lastN.yw||ce!==lastN.ce||netIdle>1){lastN={x,z,yw,ce};netIdle=0;net('pos',{n:NAME,x,z,yw,ce})}}}
  // camera
  const D=17+Math.min(8,spd*.08),tgt=new THREE.Vector3(P.pos.x,P.pos.y+3.6,P.pos.z);
  cam.position.set(tgt.x+Math.sin(camYaw)*Math.cos(camPitch)*D,tgt.y+Math.sin(camPitch)*D,tgt.z+Math.cos(camYaw)*Math.cos(camPitch)*D);
@@ -619,12 +623,12 @@ function hud(){
  x.fillStyle='#6fcf6a';x.fillRect(X(-70),Z(-40),140*k,112*k);BIOMES.forEach((b,i)=>{x.fillStyle='#'+b.g.toString(16).padStart(6,'0');x.fillRect(X(-70),Z(nestZ(i)-BSTEP/2),140*k,BSTEP*k)});
  x.fillStyle='rgba(140,90,40,.8)';x.fillRect(X(-48),Z(5),36*k,35*k);
  for(const e of eggs){if(e.carried)continue;const ex=e.mesh.position.x,ez=e.mesh.position.z;if(Math.abs(ex-px)>110||Math.abs(ez-pz)>110)continue;x.fillStyle=TIERS[SP[e.sp].tier].c;x.beginPath();x.arc(X(ex),Z(ez),e.mut!=null?3.2:2,0,6.3);x.fill();if(e.mut!=null){x.strokeStyle='#fff';x.stroke()}}
- x.fillStyle='#f33';for(const g of guards){const gx=g.mesh.position.x,gz=g.mesh.position.z;if(Math.abs(gx-px)>110||Math.abs(gz-pz)>110)continue;x.fillRect(X(gx)-2,Z(gz)-2,4,4)}
+ x.fillStyle='#f33';for(const g of guards){if(S.g2on&&g.k>=2)continue;const gx=g.mesh.position.x,gz=g.mesh.position.z;if(Math.abs(gx-px)>110||Math.abs(gz-pz)>110)continue;x.fillRect(X(gx)-2,Z(gz)-2,4,4)}
  x.fillStyle='#fff';x.beginPath();x.arc(W/2,W/2,4,0,6.3);x.fill();x.strokeStyle='#fff';x.beginPath();x.moveTo(W/2,W/2);x.lineTo(W/2+Math.sin(P.yaw)*10,W/2+Math.cos(P.yaw)*10);x.stroke()}
 
 /* ================= MENU ================= */
 let tab='shop';
-const TABS=[['shop','🛒 Shop'],['trails','✨ Trails'],['weapons','🗡️ Weapons'],['pets','🐾 Pets'],['index','📖 Index'],['map','🗺️ Travel'],['guide','🥚 Egg Guide'],['set','⚙️ Save']];
+const TABS=[['shop','🛒 Shop'],['trails','✨ Trails'],['weapons','🗡️ Weapons'],['pets','🐾 Pets'],['index','📖 Index'],['map','🗺️ Travel'],['guide','🥚 Egg Guide'],['trade','🤝 Trade'],['set','⚙️ Save']];
 function openMenu(t){if(t)tab=t;$('menu').style.display='flex';renderMenu()}
 function closeMenu(){$('menu').style.display='none'}
 function renderMenu(){
@@ -633,15 +637,16 @@ function renderMenu(){
  if(tab==='shop'){h+='<h3>Upgrades</h3>';
   for(const k in UPG){const u=UPG[k],L=k==='spd'?S.spd:S.upg[k],mx=L>=u.max,cost=upCost(k,L);
    h+=`<div class="card"><div><b>${u.n}</b> Lv ${L}/${u.max}<small>${u.d}</small></div><div>${mx?'<b>MAX</b>':`<button class="btn sm" ${S.cash<cost?'disabled':''} onclick="buyUp('${k}')">$${fmt(cost)}</button> <button class="btn sm" onclick="buyUp('${k}',1)">Max</button>`}</div></div>`}
-  h+='<h3>Treadmills (train speed)</h3>';TREAD.forEach((t,i)=>{h+=`<div class="card"><div><b>${t.n}</b><small>${t.rate} training XP/sec • at base, east of the pen</small></div><div>${S.treads[i]?'<b>Owned ✅</b>':`<button class="btn sm" ${S.cash<t.cost?'disabled':''} onclick="buyTread(${i})">$${fmt(t.cost)}</button>`}</div></div>`})}
+  h+=`<div class="card"><div><b>Fewer Monsters</b><small>Only 2 guardians per area (biomes 6+ normally have 3)</small></div><div>${S.g2own?`<button class="btn sm" onclick="toggleG2()">${S.g2on?'ON ✅ (tap to turn off)':'OFF (tap to turn on)'}</button>`:`<button class="btn sm" ${S.cash<1e23?'disabled':''} onclick="buyG2()">$${fmt(1e23)}</button>`}</div></div>`;h+='<h3>Treadmills (train speed)</h3>';TREAD.forEach((t,i)=>{h+=`<div class="card"><div><b>${t.n}</b><small>${t.rate} training XP/sec • at base, east of the pen</small></div><div>${S.treads[i]?'<b>Owned ✅</b>':`<button class="btn sm" ${S.cash<t.cost?'disabled':''} onclick="buyTread(${i})">$${fmt(t.cost)}</button>`}</div></div>`})}
  else if(tab==='trails'){h+='<h3>Trails (each tier +3% pet cash)</h3>';TRAILS.forEach((t,i)=>{const own=S.trails.includes(t.id);h+=`<div class="card"><div><b>${t.n}</b><small>+${i*3}% cash</small></div><div>${own?(S.trail===t.id?'<b>Equipped ✅</b>':`<button class="btn sm" onclick="equipTrail('${t.id}')">Equip</button>`):`<button class="btn sm" ${S.cash<t.cost?'disabled':''} onclick="buyTrail('${t.id}')">$${fmt(t.cost)}</button>`}</div></div>`})}
- else if(tab==='weapons'){h+='<h3>Weapons — complete a biome index to unlock</h3>';WEAPONS.forEach(w=>{const own=S.weapons.includes(w.id);h+=`<div class="card"><div><b>${w.n}</b><small>Range ${w.r} • Stun ${w.stun}s • Cooldown ${w.cd}s${own||w.need<0?'':' • 🔒 Complete '+BIOMES[w.need].n+' index'}</small></div><div>${own?(S.weapon===w.id?'<b>Equipped ✅</b>':`<button class="btn sm" onclick="equipW('${w.id}')">Equip</button>`):'🔒'}</div></div>`})}
+ else if(tab==='weapons'){h+='<h3>Weapons — complete a biome index to unlock</h3>';WEAPONS.forEach(w=>{const own=S.weapons.includes(w.id);h+=`<div class="card"><div><b>${w.n}</b><small>Range ${w.r} • Stun ${w.stun}s • Cooldown ${w.cd}s${own||w.need===-1?'':(w.need===-2?' • 💰 Costs $'+fmt(w.cost):' • 🔒 Complete '+BIOMES[w.need].n+' index')}</small></div><div>${own?(S.weapon===w.id?'<b>Equipped ✅</b>':`<button class="btn sm" onclick="equipW('${w.id}')">Equip</button>`):(w.need===-2?`<button class="btn sm" ${S.cash<w.cost?'disabled':''} onclick="buyW('${w.id}')">$${fmt(w.cost)}</button>`:'🔒')}</div></div>`})}
  else if(tab==='pets'){h+=`<h3>Your pets (sell value = 40× per-second income)</h3><div style="margin-bottom:8px"><button class="btn sm" onclick="sellBelow(2)">Sell all Common–Uncommon</button> <button class="btn sm" onclick="sellBelow(3)">Sell up to Rare</button></div>`;let n=0;
   S.slots.forEach((s,i)=>{if(!s||!s.hatched)return;n++;const sp=SP[s.sp],t=TIERS[sp.tier];h+=`<div class="card"><div><b style="color:${t.c}">${s.huge?'HUGE ':''}${s.mut!=null?MUTS[s.mut].n+' ':''}${sp.name}</b> <small>${t.n} • ${(s.w*10).toFixed(1)}kg • $${fmt(petCps(s)*cpsMult())}/s</small></div><button class="btn sm" onclick="sellPet(${i})">Sell $${fmt(petCps(s)*40)}</button></div>`});if(!n)h+='<div class="card">No pets yet — go steal an egg!</div>'}
  else if(tab==='index'){h+='<h3>Species Index — complete a biome to unlock its weapon</h3>';BIOMES.forEach((b,i)=>{const got=BSP[i].filter(id=>S.idx[id]).length,w=WEAPONS.find(x=>x.need===i);h+=`<div class="card col"><div><b>${i+1}. ${b.n}</b> ${got===BSP[i].length?'✅':''} (${got}/${BSP[i].length})${w?` <span style="color:#ffe27a">🗡️ ${w.n}</span>`:''}</div><div>${BSP[i].map(id=>S.idx[id]?`<span style="color:${TIERS[SP[id].tier].c};font-weight:800">${SP[id].name}</span> <small style="display:inline">(${TIERS[SP[id].tier].n})</small>`:'<span style="opacity:.5">???</span>').join(' • ')}</div></div>`})}
  else if(tab==='map'){h+='<h3>Fast travel (not while carrying an egg)</h3><button class="btn sm" onclick="tp(-1)">🏠 Base Camp</button><div style="height:8px"></div>';BIOMES.forEach((b,i)=>{h+=`<div class="card"><div><b>${i+1}. ${b.n}</b><small>Guardian: ${b.gn} • ${BSP[i].map(id=>TIERS[SP[id].tier].n).filter((v,j,a)=>a.indexOf(v)===j).join('/')}</small></div>${i<=S.best?`<button class="btn sm" onclick="tp(${i})">Go</button>`:'🔒 Reach it first'}</div>`})}
  else if(tab==='guide'){h+='<h3>Reading eggs in the wild</h3><div class="card col"><small>Egg <b>color</b> is purely cosmetic. Read the <b>shape</b> to judge rarity:</small></div>';TIERS.forEach((t,i)=>{h+=`<div class="card"><b style="color:${t.c}">${t.n}</b><span>${hintFor(i)}</span><small>~$${fmt(t.base)}/s</small></div>`});
   h+='<h3>Mutations (glowing beam from afar)</h3>';[...MUTS].sort((a,b)=>a.m-b.m).forEach(m=>{h+=`<div class="card"><b>${m.n}</b><span>×${m.m} cash</span></div>`});h+='<div class="card"><b>Huge</b><span>Oversized eggs hatch giant pets that earn far more.</span></div>'}
+ else if(tab==='trade'){h+=tradeHTML()}
  else if(tab==='set'){h+=`<h3>Save data</h3><div class="card"><div>Progress auto-saves in this browser.<small>Eggs stolen: ${S.eggs}</small></div></div><button class="btn sm" onclick="exportSave()">📤 Export save code</button> <button class="btn sm" onclick="importSave()">📥 Import save code</button> <button class="btn sm" style="background:#d42a3a;color:#fff" onclick="resetSave()">🗑 Reset</button>`}
  c.innerHTML=h;c.scrollTop=sc}
 const upCost=(k,L)=>{const u=UPG[k];return u.f?u.f(L):u.base*Math.pow(u.g,L)};
@@ -650,9 +655,12 @@ function buyUp(k,max){let n=0;for(;;){const u=UPG[k],L=k==='spd'?S.spd:S.upg[k];
 function buyTread(i){const t=TREAD[i];if(S.cash<t.cost)return toast('Not enough cash!');S.cash-=t.cost;S.treads[i]=1;beep(660,.12,'triangle',.06,1.5);t.lb.parent.remove(t.lb);const nl=label(t.n,'#fff','Stand here to train',1.2);nl.position.set(0,5,0);t.g.add(nl);t.lb=nl;save();renderMenu()}
 function buyTrail(id){const t=TRAILS.find(x=>x.id===id);if(S.cash<t.cost)return toast('Not enough cash!');S.cash-=t.cost;S.trails.push(id);S.trail=id;beep(660,.12,'triangle',.06,1.5);refreshAll();save();renderMenu()}
 function equipTrail(id){S.trail=id;refreshAll();save();renderMenu()}
+function buyW(id){const w=WEAPONS.find(x=>x.id===id);if(!w||S.weapons.includes(id))return;if(S.cash<w.cost)return toast('Not enough cash!');S.cash-=w.cost;S.weapons.push(id);S.weapon=id;setWeaponVisual();beep(880,.3,'sawtooth',.05,1.5);toast(`🗡️ Bought the <b>${w.n}</b>! Range ${w.r}`);save();renderMenu()}
+function buyG2(){if(S.cash<1e23)return toast('Not enough cash!');S.cash-=1e23;S.g2own=1;S.g2on=1;beep(660,.2,'triangle',.06,1.5);toast('👹 Now only 2 monsters per area!');save();renderMenu()}
+function toggleG2(){S.g2on=S.g2on?0:1;save();renderMenu()}
 function equipW(id){S.weapon=id;setWeaponVisual();save();renderMenu()}
-function sellPet(i){const s=S.slots[i];if(!s||!s.hatched)return;S.cash+=petCps(s)*40;S.slots[i]=null;rebuildSlot(i);beep(500,.1,'square',.05,1.5);save();renderMenu()}
-function sellBelow(t){let n=0;S.slots.forEach((s,i)=>{if(s&&s.hatched&&SP[s.sp].tier<t&&s.mut==null&&!s.huge){S.cash+=petCps(s)*40;S.slots[i]=null;rebuildSlot(i);n++}});toast(n?`Sold ${n} pets (mutated & Huge pets are kept)`:'Nothing to sell');save();renderMenu()}
+function sellPet(i){const s=S.slots[i];if(!s||!s.hatched)return;if(s.lock)return toast('That pet is in a trade!');S.cash+=petCps(s)*40;S.slots[i]=null;rebuildSlot(i);beep(500,.1,'square',.05,1.5);save();renderMenu()}
+function sellBelow(t){let n=0;S.slots.forEach((s,i)=>{if(s&&s.hatched&&SP[s.sp].tier<t&&s.mut==null&&!s.huge&&!s.lock){S.cash+=petCps(s)*40;S.slots[i]=null;rebuildSlot(i);n++}});toast(n?`Sold ${n} pets (mutated & Huge pets are kept)`:'Nothing to sell');save();renderMenu()}
 function exportSave(){save();prompt('Copy your save code:',btoa(unescape(encodeURIComponent(JSON.stringify(S)))))}
 function importSave(){const c=prompt('Paste your save code:');if(!c)return;try{const j=JSON.parse(decodeURIComponent(escape(atob(c.trim()))));localStorage.setItem(SAVE_KEY,JSON.stringify(j));location.reload()}catch(e){alert('Invalid save code')}}
 function resetSave(){if(confirm('Delete ALL progress?')){localStorage.removeItem(SAVE_KEY);S=defState();location.reload()}}
@@ -684,7 +692,7 @@ function net(t,d){if(!chan||!ONLINE)return;try{chan.send({type:'broadcast',event
 function getRemote(pid,name){let r=remotes[pid];if(r)return r;const pl=buildPlayer();pl.g.children[0].material=cm(new THREE.Color().setHSL((hashS(pid)%360)/360,.7,.55).getHex());
  const lb=label(name,'#7dd3ff','',1);lb.position.y=4.9;pl.g.add(lb);pl.g.position.set(0,0,22);scene.add(pl.g);
  r={pl,lb,tx:0,tz:22,ty:0,seen:time,name,ce:null,ph:0,ready:false};remotes[pid]=r;updatePlayers();return r}
-function removeRemote(pid){const r=remotes[pid];if(!r)return;scene.remove(r.pl.g);delete remotes[pid];if(r.ce)handleRet(r.ce);updatePlayers()}
+function removeRemote(pid){const r=remotes[pid];if(!r)return;scene.remove(r.pl.g);delete remotes[pid];if(r.ce)r.ce.split(',').forEach(handleRet);if(T.out&&T.out.to===pid)cancelOut(false);if(T.inn&&T.inn.from===pid)cancelIn(false);if(TP&&TP.pid===pid)TP=null;updatePlayers()}
 function updateRemotes(dt){for(const pid in remotes){const r=remotes[pid];if(time-r.seen>8){removeRemote(pid);continue}const g=r.pl.g;
  if(!r.ready){g.position.set(r.tx,0,r.tz);r.ready=true}const dx=r.tx-g.position.x,dz=r.tz-g.position.z,d=Math.hypot(dx,dz),k=Math.min(1,dt*8);
  g.position.x+=dx*k;g.position.z+=dz*k;let da=r.ty-g.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));g.rotation.y+=da*Math.min(1,dt*10);
@@ -699,7 +707,8 @@ function onMsg(p){if(!p||p.pid===MYID)return;
  else if(p.t==='hello'){net('taken',{ids:[...taken],night:curNight})}
  else if(p.t==='taken'){if(p.night===curNight&&Array.isArray(p.ids))for(const id of p.ids){if(typeof id!=='string'||taken.has(id))continue;taken.add(id);removeEggById(id)}}
  else if(p.t==='take'&&typeof p.id==='string'){taken.add(p.id);removeEggById(p.id,true,cleanName(p.n))}
- else if(p.t==='ret'&&typeof p.id==='string'){handleRet(p.id)}}
+ else if(p.t==='ret'&&typeof p.id==='string'){handleRet(p.id)}
+ else if(p.to===MYID&&['toffer','tcounter','tok','tno'].includes(p.t)){tradeMsg(p)}}
 function updatePlayers(){if(!ONLINE)return;const st=chan?chan.presenceState():{};let names=Object.values(st).map(v=>cleanName(v[0]&&v[0].name)).filter(Boolean);if(!names.includes(NAME))names.unshift(NAME);
  const el=$('players');el.innerHTML=`<div style="font-weight:800;color:#7dd3ff;cursor:pointer;pointer-events:auto" onclick="navigator.clipboard&&navigator.clipboard.writeText('${ROOM}');toast('Room code copied!')">🌐 Room ${ROOM} (tap to copy)</div>`+names.map(n=>`<div><img src="https://github.com/${n}.png?size=40" width="16" height="16" style="border-radius:50%;vertical-align:middle" onerror="this.style.display='none'"> ${n}</div>`).join('');el.style.display='block'}
 function connect(room,name){return new Promise(res=>{try{if(typeof supabase==='undefined')throw 0;
@@ -711,6 +720,45 @@ function connect(room,name){return new Promise(res=>{try{if(typeof supabase==='u
  chan.subscribe(async st=>{if(st==='SUBSCRIBED'){try{await chan.track({name})}catch(e){}net('hello');res(true)}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')res(false)});
  setTimeout(()=>res(false),8000)}catch(e){res(false)}})}
 addEventListener('beforeunload',()=>{try{chan&&chan.unsubscribe()}catch(e){}});
+
+/* ================= TRADING (online only) ================= */
+const T={out:null,inn:null};let TP=null;
+const petOut=s=>({sp:s.sp,mut:s.mut==null?null:s.mut,huge:!!s.huge,w:s.w,col:s.col});
+function petIn(o){if(!o||!Number.isInteger(o.sp)||o.sp<0||o.sp>=SP.length)return null;const m=o.mut;if(m!=null&&!(Number.isInteger(m)&&m>=0&&m<MUTS.length))return null;return{sp:o.sp,mut:m==null?null:m,huge:!!o.huge,w:Math.max(.5,Math.min(3.2,+o.w||1)),col:+o.col||0xe8504a,prog:1,total:1,hatched:true}}
+const petName=o=>`${o.huge?'HUGE ':''}${o.mut!=null?MUTS[o.mut].n+' ':''}${SP[o.sp].name} <small style="display:inline;color:${TIERS[SP[o.sp].tier].c}">(${TIERS[SP[o.sp].tier].n} • $${fmt(petCps(o)*cpsMult())}/s)</small>`;
+function petPickList(fn){let h='',n=0;S.slots.forEach((s,i)=>{if(!s||!s.hatched||s.lock)return;n++;h+=`<div class="card"><div>${petName(s)}</div><button class="btn sm" onclick="${fn}(${i})">Choose</button></div>`});return n?h:'<div class="card">You have no free hatched pets to trade.</div>'}
+function tradeHTML(){
+ if(!ONLINE)return '<div class="card">Trading needs an online server. On the start screen use <b>Create private server</b>, <b>Join with code</b> or <b>Public server</b>, then trade with the other players in your room.</div>';
+ let h='';
+ if(T.inn){const o=T.inn;h+=`<h3>📥 ${o.fromName} offers you:</h3><div class="card"><div>${petName(o.pet)}</div></div>`;
+  if(o.mySlot==null)h+='<h3>Choose one of your pets to give in return</h3>'+petPickList('tradeCounter')+'<button class="btn sm" onclick="cancelIn()">❌ Decline</button>';
+  else h+=`<div class="card">⏳ You offered ${petName(S.slots[o.mySlot])} — waiting for ${o.fromName} to confirm…</div><button class="btn sm" onclick="cancelIn()">Cancel</button>`;
+  h+='<hr>'}
+ if(T.out){const o=T.out;h+=`<h3>📤 Your offer to ${o.toName}</h3><div class="card"><div>${petName(S.slots[o.slot])}</div></div>`;
+  if(o.counter)h+=`<h3>${o.toName} offers in return:</h3><div class="card"><div>${petName(o.counter)}</div><button class="btn sm" onclick="tradeAccept()">✅ Accept swap</button></div>`;else h+='<div class="card">⏳ Waiting for a counter-offer…</div>';
+  h+='<button class="btn sm" onclick="cancelOut()">❌ Cancel offer</button><hr>'}
+ h+='<h3>Players in this room</h3>';
+ const ps=Object.entries(remotes);
+ if(!ps.length)h+=`<div class="card">No other players right now. Share your room code: <b>${ROOM}</b></div>`;
+ ps.forEach(([pid,r])=>{h+=`<div class="card"><div>🧑 <b>${r.name}</b></div><button class="btn sm" onclick="tradePick('${pid}')">Trade</button></div>`});
+ if(TP)h+=`<h3>Pick a pet to offer ${TP.name}</h3>`+petPickList('tradeStartSlot');
+ return h}
+function tradePick(pid){const r=remotes[pid];if(!r)return;TP={pid,name:r.name};renderMenu()}
+function tradeStartSlot(i){if(!TP)return;const t=TP;TP=null;tradeStart(t.pid,i)}
+function tradeStart(pid,slot){const s=S.slots[slot],r=remotes[pid];if(!s||!s.hatched||s.lock)return;if(!r){toast('That player left');renderMenu();return}
+ if(T.out)cancelOut();const tid=MYID+Date.now().toString(36);s.lock=tid;T.out={tid,to:pid,toName:r.name,slot,counter:null,at:Date.now()};
+ net('toffer',{to:pid,tid,n:NAME,pet:petOut(s)});toast('📤 Offer sent to '+r.name+' — waiting for their counter-offer…');renderMenu()}
+function cancelOut(notify=true){if(!T.out)return;const o=T.out,s=S.slots[o.slot];if(s&&s.lock===o.tid)delete s.lock;if(notify)net('tno',{to:o.to,tid:o.tid});T.out=null;renderMenu()}
+function cancelIn(notify=true){if(!T.inn)return;const o=T.inn;if(o.mySlot!=null){const s=S.slots[o.mySlot];if(s&&s.lock===o.tid)delete s.lock}if(notify)net('tno',{to:o.from,tid:o.tid});T.inn=null;renderMenu()}
+function tradeCounter(i){const o=T.inn;if(!o||o.mySlot!=null)return;const s=S.slots[i];if(!s||!s.hatched||s.lock)return;s.lock=o.tid;o.mySlot=i;net('tcounter',{to:o.from,tid:o.tid,n:NAME,pet:petOut(s)});renderMenu()}
+function tradeAccept(){const o=T.out;if(!o||!o.counter)return;const s=S.slots[o.slot];if(!s||s.lock!==o.tid){toast('Your pet is gone — trade cancelled');cancelOut();return}
+ S.slots[o.slot]=o.counter;rebuildSlot(o.slot);S.idx[o.counter.sp]=1;net('tok',{to:o.to,tid:o.tid});toast(`✅ Trade complete! You got ${petName(o.counter)}`,5000);beep(880,.2,'triangle',.07,1.6);T.out=null;checkWeapons();save();renderMenu()}
+function tradeMsg(p){
+ if(p.t==='toffer'){const pet=petIn(p.pet);if(!pet||typeof p.tid!=='string'||p.tid.length>40)return;if(T.inn)cancelIn();T.inn={tid:p.tid,from:p.pid,fromName:cleanName(p.n)||'Player',pet,mySlot:null,at:Date.now()};toast(`🤝 <b>${T.inn.fromName}</b> wants to trade!`,5000);beep(700,.15,'triangle',.06,1.5);openMenu('trade')}
+ else if(p.t==='tcounter'){const o=T.out;if(!o||o.tid!==p.tid||p.pid!==o.to)return;const pet=petIn(p.pet);if(!pet)return;o.counter=pet;toast(`🤝 <b>${o.toName}</b> offered a pet in return!`,4000);openMenu('trade')}
+ else if(p.t==='tok'){const o=T.inn;if(!o||o.tid!==p.tid||p.pid!==o.from||o.mySlot==null)return;const s=S.slots[o.mySlot];if(s&&s.lock===o.tid){S.slots[o.mySlot]=o.pet;rebuildSlot(o.mySlot);S.idx[o.pet.sp]=1;checkWeapons();toast(`✅ Trade complete! You got ${petName(o.pet)}`,5000);beep(880,.2,'triangle',.07,1.6);save()}T.inn=null;renderMenu()}
+ else if(p.t==='tno'){if(T.out&&T.out.tid===p.tid&&p.pid===T.out.to){const n=T.out.toName;cancelOut(false);toast(`❌ ${n} cancelled the trade`)}if(T.inn&&T.inn.tid===p.tid&&p.pid===T.inn.from){const n=T.inn.fromName;cancelIn(false);toast(`❌ ${n} cancelled the trade`)}}}
+setInterval(()=>{const n=Date.now();if(T.out&&n-T.out.at>90000){cancelOut();toast('Trade offer expired')}if(T.inn&&n-T.inn.at>90000){cancelIn();toast('Trade offer expired')}},4000);
 
 /* ================= BOOT ================= */
 buildWorld();buildPen();buildGuards();resetEggs();setWeaponVisual();
