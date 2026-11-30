@@ -512,7 +512,7 @@ function hatch(i){const s=S.slots[i];s.hatched=true;s.prog=s.total;S.idx[s.sp]=1
 function checkWeapons(){for(const w of WEAPONS){if(w.need<0||S.weapons.includes(w.id))continue;if(BSP[w.need].every(id=>S.idx[id])){S.weapons.push(w.id);toast(`🗡️ <b>${w.n}</b> unlocked — ${BIOMES[w.need].n} index complete!`,5000);beep(880,.3,'sawtooth',.05,1.5)}}}
 function caught(g){const lost=P.carry.length>0;if(lost)dropEgg();P.stun=1.4;const dx=P.pos.x-g.mesh.position.x,dz=P.pos.z-g.mesh.position.z,l=Math.hypot(dx,dz)||1;P.pos.x+=dx/l*12;P.pos.z+=dz/l*12;P.vx=P.vz=0;g.cool=3;g.state='return';P.shake=.6;
  toast(lost?'💥 Caught by the guardian! You dropped your eggs!':'💥 Caught by the guardian!');beep(120,.3,'sawtooth',.08,.5);emit(P.pos.x,2,P.pos.z,0xff4040,16,8,.6,1,4,3)}
-function swing(){if(P.cd>0||P.stun>0||P.tread>=0)return;const w=WEAPONS.find(x=>x.id===S.weapon)||WEAPONS[0];P.cd=w.cd;P.swing=.3;beep(300,.12,'sawtooth',.04,.6);let hit=0;
+function swing(){if(P.cd>0||P.stun>0||P.tread>=0)return;const w=WEAPONS.find(x=>x.id===S.weapon)||WEAPONS[0];P.cd=w.cd;P.swMax=w.id==='megasword'?.45:.3;P.swing=P.swMax;if(w.id==='megasword')for(let a=0;a<28;a++){const an=a/28*6.283;for(const rr of[6,12,20])emit(P.pos.x+Math.cos(an)*rr,2.5,P.pos.z+Math.sin(an)*rr,0xbff4ff,1,2,.45,1.3,0,0)}beep(300,.12,'sawtooth',.04,.6);let hit=0;
  for(const g of guards){if(S.g2on&&g.k>=2)continue;const d=Math.hypot(g.mesh.position.x-P.pos.x,g.mesh.position.z-P.pos.z);if(d<w.r+g.sc){g.stun=w.stun;g.state='return';g.cool=w.stun+1;hit++;const dx=g.mesh.position.x-P.pos.x,dz=g.mesh.position.z-P.pos.z,l=Math.hypot(dx,dz)||1;g.mesh.position.x+=dx/l*5;g.mesh.position.z+=dz/l*5;emit(g.mesh.position.x,3,g.mesh.position.z,0xffe040,14,8,.5,1,3,3)}}
  emit(P.pos.x+Math.sin(P.yaw)*3,2.5,P.pos.z+Math.cos(P.yaw)*3,0xffffff,6,3,.3,.8,0,0);if(hit){beep(180,.15,'square',.07,.5);P.shake=.25}}
 function rivalSteal(){const c=eggs.filter(e=>!e.carried&&Math.hypot(e.mesh.position.x-P.pos.x,e.mesh.position.z-P.pos.z)>35);if(!c.length)return;let tot=0;const ws=c.map(e=>{const w=Math.pow(SP[e.sp].tier+1,1.3);tot+=w;return w});let r=Math.random()*tot,i=0;while(i<c.length-1&&r>ws[i]){r-=ws[i];i++}
@@ -565,7 +565,7 @@ function update(dt){
  // player anim
  player.g.rotation.y=P.yaw;const sw=moving?Math.sin(P.phase)*.8*Math.min(1,spd/6):0;
  player.legL.rotation.x=sw;player.legR.rotation.x=-sw;player.armL.rotation.x=-sw;
- if(P.swing>0){const k=1-P.swing/.3;player.armR.rotation.x=-2.6+2.4*k}else player.armR.rotation.x=P.carry.length?-1.1:sw;
+ if(P.swing>0){const k=1-P.swing/P.swMax;if(S.weapon==='megasword'){player.armR.rotation.x=-1.5;player.g.rotation.y+=k*6.283}else player.armR.rotation.x=-2.6+2.4*k}else player.armR.rotation.x=P.carry.length?-1.1:sw;
  player.g.position.y=(P.tread>=0?.5:0)+(moving?Math.abs(Math.sin(P.phase))*.15:0);
  if(P.stun>0)player.g.rotation.z=Math.sin(time*30)*.1;else player.g.rotation.z=0;
  // trail
