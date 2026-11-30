@@ -328,11 +328,11 @@ function send(e,p){MP.ch&&MP.ch.send({type:'broadcast',event:e,payload:p})}
 function openChest(i,its,tx){const c=chests[i];if(!c||c.open)return;c.open=true;c.l.rotation.x=-1.1;c.l.position.y=1.1;sfx('pick');its.forEach(([k,r,dx,dz])=>spawnLoot(k,r,c.x+dx,c.y,c.z+dz));if(tx&&MP.on)send('c',{i,its})}
 function qs(){const q=$('qs');if(!q)return;const t=Math.max(0,Math.ceil(MP.t));q.textContent=`Matchmaking ${String(t/60|0).padStart(2,'0')}:${String(t%60).padStart(2,'0')} · ${MP.count}/20 players connected`}
 function joinQueue(){$('panel').querySelectorAll('button').forEach(b=>b.disabled=true);const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{realtime:{params:{eventsPerSecond:40}}}),ch=MP.ch=sb.channel('sir-queue-v1',{config:{presence:{key:MP.id},broadcast:{self:false}}});
-ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState(),ids=Object.keys(st).sort();MP.count=ids.length;MP.host=ids[0]==MP.id;MP.t0=Math.min(...ids.map(k=>st[k][0].ts));qs()}).on('broadcast',{event:'*'},m=>rx(m.event,m.payload)).subscribe(async s=>{if(s=='SUBSCRIBED')await ch.track({ts:Date.now()})});
+ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState(),ids=Object.keys(st).sort();MP.count=ids.length;MP.host=ids[0]==MP.id;MP.t0=Math.min(...ids.map(k=>st[k][0].ts));qs()}).on('broadcast',{event:'*'},m=>handleRealtimeMessage(m.event,m.payload)).subscribe(async s=>{if(s=='SUBSCRIBED')await ch.track({ts:Date.now()})});
 MP.iv=setInterval(()=>{if(!MP.t0)return;MP.t=60-(Date.now()-MP.t0)/1e3;qs();if(MP.host&&(MP.t<=0||MP.count>=20)){const n=19-MP.count;send('go',{n});launch(n)}},250)}
 function launch(n){if(MP.on)return;clearInterval(MP.iv);MP.on=true;P.name='Player'+MP.id.slice(0,3);$('lobby').style.display='none';start(n);$('menu').style.display='flex';$('mt').textContent='MATCH FOUND';$('go').textContent='Drop In'}
 function mkRP(d){const e={isR:1,id:d.id,name:'Player'+d.id.slice(0,3),hp:100,sh:0},g=makeChar(skinOf(d.sk));e.pos=g.position;g.position.set(d.x,d.y,d.z);scene.add(g);g.traverse(o=>o.userData.bot=e);return RP[d.id]={g,e,tp:V(d.x,d.y,d.z),ty:0}}
-function rx(e,d){if(e=='go')return launch(d.n);if(!MP.on)return;switch(e){
+function handleRealtimeMessage(e,d){if(e=='go')return launch(d.n);if(!MP.on)return;switch(e){
 case'p':{const r=RP[d.id]||mkRP(d);r.tp.set(d.x,d.y,d.z);r.ty=d.y2;break}
 case's':tracer(V(...d.a),V(...d.b),0xfff2a0);sfx(d.k,.3);break;
 case'b':addBuild(d.t,d.cx,d.cz,d.L,d.rot,d.mat,1);break;
