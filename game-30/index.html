@@ -43,6 +43,13 @@ h3{margin:6px 0;font-size:15px;color:#ffe27a}
 #start{position:fixed;inset:0;background:linear-gradient(#1a2a5a,#4a2a6a);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:10px}
 #start h1{font-size:clamp(36px,9vw,72px);color:#ffe27a;text-shadow:0 5px 0 #a03a00,0 0 30px #ff9a2a}
 #start input{width:min(88vw,340px);padding:11px 14px;border-radius:12px;border:3px solid #fff;background:rgba(0,0,0,.45);color:#fff;font-size:16px;font-weight:700;text-align:center;font-family:inherit;outline:none;user-select:text}
+#tinvite{position:fixed;left:50%;top:14%;transform:translateX(-50%);background:linear-gradient(#3b3f7a,#232652);border:4px solid #ffd84a;border-radius:16px;padding:14px 20px;z-index:14;display:none;text-align:center;font-weight:800;box-shadow:0 0 30px #000a;animation:fi .2s;font-size:17px}
+#twin{position:fixed;inset:0;background:rgba(0,0,20,.72);z-index:13;display:none;align-items:center;justify-content:center;touch-action:pan-y}
+#tbox{width:min(96vw,860px);max-height:92vh;overflow:auto;background:linear-gradient(#2a2d5a,#1a1c3a);border:4px solid #fff;border-radius:18px;padding:12px}
+#tcols{display:flex;gap:10px;flex-wrap:wrap}.tcol{flex:1 1 340px;min-width:0}
+#tmsgs{height:130px;overflow:auto;background:rgba(0,0,0,.3);border-radius:10px;padding:6px;font-size:13px;margin-bottom:6px;user-select:text}
+#tchatin{flex:1;min-width:0;padding:7px 10px;border-radius:9px;border:2px solid #fff;background:rgba(0,0,0,.4);color:#fff;font-family:inherit;font-weight:700;outline:none;user-select:text}
+#tpool{max-height:200px;overflow:auto}
 #start p{max-width:560px;opacity:.92;font-size:15px;line-height:1.5}
 </style></head><body>
 <canvas id="c"></canvas>
@@ -52,6 +59,7 @@ h3{margin:6px 0;font-size:15px;color:#ffe27a}
 <div id="toasts"></div><div id="carry"></div>
 <div id="btns"><button class="btn" onclick="openMenu('shop')">🛒 Menu (B)</button><button class="btn" onclick="goHome()">🏠 Home (H)</button><button class="btn big" id="swingBtn">⚔️ Swing</button></div>
 <div class="hud" id="players" style="left:16px;top:92px;font-size:12px;display:none;line-height:1.5"></div>
+<div id="tinvite"></div><div id="twin"></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="popup"></div>
 <div id="menu"><div id="mp"><div id="tabs"></div><button class="btn sm" id="x" onclick="closeMenu()">✕</button><div id="mc"></div></div></div>
@@ -739,7 +747,7 @@ function importSave(){const c=prompt('Paste your save code:');if(!c)return;try{c
 function resetSave(){if(confirm('Delete ALL progress?')){localStorage.removeItem(SAVE_KEY);S=defState();location.reload()}}
 
 /* ================= INPUT ================= */
-addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
  if(!started)return;if(e.code==='Space')swing();if(e.code==='KeyB'){$('menu').style.display==='flex'?closeMenu():openMenu()}if(e.code==='KeyH')goHome();if(e.code==='Escape')closeMenu()});
 addEventListener('keyup',e=>{keys[e.code]=false});
 $('swingBtn').addEventListener('pointerdown',e=>{e.preventDefault();swing()});
@@ -765,7 +773,7 @@ function net(t,d){if(!chan||!ONLINE)return;try{chan.send({type:'broadcast',event
 function getRemote(pid,name){let r=remotes[pid];if(r)return r;const pl=buildPlayer();pl.g.children[0].material=cm(new THREE.Color().setHSL((hashS(pid)%360)/360,.7,.55).getHex());
  const lb=label(name,'#7dd3ff','',1);lb.position.y=4.9;pl.g.add(lb);pl.g.position.set(0,0,22);scene.add(pl.g);
  r={pl,lb,tx:0,tz:22,ty:0,seen:time,name,ce:null,ph:0,ready:false};remotes[pid]=r;updatePlayers();return r}
-function removeRemote(pid){removeRPen(pid);const r=remotes[pid];if(!r)return;scene.remove(r.pl.g);delete remotes[pid];if(r.ce)r.ce.split(',').forEach(handleRet);if(T.out&&T.out.to===pid)cancelOut(false);if(T.inn&&T.inn.from===pid)cancelIn(false);if(TP&&TP.pid===pid)TP=null;updatePlayers()}
+function removeRemote(pid){removeRPen(pid);const r=remotes[pid];if(!r)return;scene.remove(r.pl.g);delete remotes[pid];if(r.ce)r.ce.split(',').forEach(handleRet);if(TS&&TS.pid===pid)endTrade('left',false);if(TINV&&TINV.pid===pid){TINV=null;hideInvite()}updatePlayers()}
 function updateRemotes(dt){for(const pid in remotes){const r=remotes[pid];if(time-r.seen>8){removeRemote(pid);continue}const g=r.pl.g;
  if(!r.ready){g.position.set(r.tx,0,r.tz);r.ready=true}const dx=r.tx-g.position.x,dz=r.tz-g.position.z,d=Math.hypot(dx,dz),k=Math.min(1,dt*8);
  g.position.x+=dx*k;g.position.z+=dz*k;let da=r.ty-g.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));g.rotation.y+=da*Math.min(1,dt*10);
@@ -781,7 +789,7 @@ function onMsg(p){if(!p||p.pid===MYID)return;
  else if(p.t==='taken'){if(p.night===curNight&&Array.isArray(p.ids))for(const id of p.ids){if(typeof id!=='string'||taken.has(id))continue;taken.add(id);removeEggById(id)}}
  else if(p.t==='take'&&typeof p.id==='string'){taken.add(p.id);removeEggById(p.id,true,cleanName(p.n))}
  else if(p.t==='ret'&&typeof p.id==='string'){handleRet(p.id)}
- else if(p.to===MYID&&['toffer','tcounter','tok','tno'].includes(p.t)){tradeMsg(p)}
+ else if(p.to===MYID&&['tinv','tinvok','tx','toff','tacc','tun','tchat'].includes(p.t)){tradeMsg(p)}
  else if(p.t==='pen'){updRemotePen(p)}}
 function updatePlayers(){if(!ONLINE)return;const st=chan?chan.presenceState():{};let names=Object.values(st).map(v=>cleanName(v[0]&&v[0].name)).filter(Boolean);if(!names.includes(NAME))names.unshift(NAME);
  const el=$('players');el.innerHTML=`<div style="font-weight:800;color:#7dd3ff;cursor:pointer;pointer-events:auto" onclick="navigator.clipboard&&navigator.clipboard.writeText('${ROOM}');toast('Room code copied!')">🌐 Room ${ROOM} (tap to copy)</div>`+names.map(n=>`<div><img src="https://github.com/${n}.png?size=40" width="16" height="16" style="border-radius:50%;vertical-align:middle" onerror="this.style.display='none'"> ${n}</div>`).join('');el.style.display='block'}
@@ -830,44 +838,81 @@ function cullRPens(){for(const pid in rpens){const r=rpens[pid],d=Math.hypot(r.r
  if(d<130&&!r.built){r.built=true;buildDetail(r)}else if(d>190&&r.built){r.built=false;clearDetail(r)}}}
 function visitPen(pid){const r=rpens[pid];if(!r)return toast('No pen data from that player yet — try again in a few seconds');if(P.carry.length)return toast("Can't teleport while carrying an egg!");P.pos.set(r.root.position.x-4,0,r.root.position.z+35);P.vx=P.vz=0;P.tread=-1;closeMenu()}
 
-/* ================= TRADING (online only) ================= */
-const T={out:null,inn:null};let TP=null;
+/* ================= TRADING (online only) — live trade window ================= */
+let TS=null,TINV=null;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const petOut=s=>({sp:s.sp,mut:s.mut==null?null:s.mut,huge:!!s.huge,w:s.w,col:s.col});
 function petIn(o){if(!o||!Number.isInteger(o.sp)||o.sp<0||o.sp>=SP.length)return null;const m=o.mut;if(m!=null&&!(Number.isInteger(m)&&m>=0&&m<MUTS.length))return null;return{sp:o.sp,mut:m==null?null:m,huge:!!o.huge,w:Math.max(.5,Math.min(3.2,+o.w||1)),col:+o.col||0xe8504a,prog:1,total:1,hatched:true}}
 const petName=o=>`${o.huge?'HUGE ':''}${o.mut!=null?MUTS[o.mut].n+' ':''}${SP[o.sp].name} <small style="display:inline;color:${TIERS[SP[o.sp].tier].c}">(${TIERS[SP[o.sp].tier].n} • $${fmt(petCps(o)*cpsMult())}/s)</small>`;
-function petPickList(fn){let h='',n=0;S.slots.forEach((s,i)=>{if(!s||!s.hatched||s.lock)return;n++;h+=`<div class="card"><div>${petName(s)}</div><button class="btn sm" onclick="${fn}(${i})">Choose</button></div>`});return n?h:'<div class="card">You have no free hatched pets to trade.</div>'}
+const petKey=o=>o.sp+':'+(o.mut==null?-1:o.mut)+':'+(o.huge?1:0)+':'+(+o.w).toFixed(3);
+const freeCount=()=>{let n=0;for(let i=0;i<slotCount();i++)if(!S.slots[i])n++;return n};
+function tradeKey(){const a=TS.mine.map(i=>petKey(petIn(petOut(S.slots[i])))).sort().join(','),b=TS.theirs.map(petKey).sort().join(',');return MYID<TS.pid?MYID+'>'+a+'|'+TS.pid+'>'+b:TS.pid+'>'+b+'|'+MYID+'>'+a}
+const T_SKEL=`<div id="tbox"><div id="thead"></div><div id="tcols">
+<div class="tcol"><h3>You offer</h3><div id="toffm"></div><h3>Your pets — tap to add / remove</h3><div id="tpool"></div></div>
+<div class="tcol"><h3 id="tnm"></h3><div id="toffo"></div><h3>💬 Trade chat</h3><div id="tmsgs"></div><div style="display:flex;gap:6px"><input id="tchatin" maxlength="120" placeholder="Type a message…" autocomplete="off"><button class="btn sm" id="tsend">Send</button></div></div></div>
+<div id="tbtns" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"></div></div>`;
+function showInvite(){const el=$('tinvite');el.innerHTML=`🤝 <b>${esc(TINV.name)}</b> wants to trade with you!<div style="margin-top:10px;display:flex;gap:10px;justify-content:center"><button class="btn" onclick="acceptInvite()">✅ Accept</button><button class="btn" style="background:linear-gradient(#ff6a6a,#d42a3a);color:#fff" onclick="declineInvite()">❌ Decline</button></div>`;el.style.display='block'}
+function hideInvite(){$('tinvite').style.display='none'}
+function acceptInvite(){if(!TINV)return;if(TS){declineInvite();return}const v=TINV;TS={id:v.tid,pid:v.pid,name:v.name,state:'active',mine:[],theirs:[],myAcc:false,theirAcc:false,chat:[],at:Date.now()};net('tinvok',{to:v.pid,tid:v.tid,n:NAME});TINV=null;hideInvite();closeMenu();renderTrade()}
+function declineInvite(){if(!TINV)return;net('tx',{to:TINV.pid,tid:TINV.tid});TINV=null;hideInvite()}
+function tradeInvite(pid){const r=remotes[pid];if(!r)return toast('That player left');if(TS)return toast('Finish your current trade first');if(TINV)declineInvite();
+ TS={id:MYID+Date.now().toString(36),pid,name:r.name,state:'sent',mine:[],theirs:[],myAcc:false,theirAcc:false,chat:[],at:Date.now()};
+ net('tinv',{to:pid,tid:TS.id,n:NAME});closeMenu();renderTrade()}
+function addChat(who,m,mine,sys){if(!TS)return;TS.chat.push({who,m,mine,sys});if(TS.chat.length>60)TS.chat.shift();renderTrade()}
+function tradeChat(){const inp=$('tchatin');if(!inp||!TS||TS.state!=='active')return;const m=inp.value.trim().slice(0,120);if(!m)return;inp.value='';addChat(NAME,m,true);net('tchat',{to:TS.pid,tid:TS.id,m,n:NAME})}
+function sendOffer(){net('toff',{to:TS.pid,tid:TS.id,pets:TS.mine.map(i=>petOut(S.slots[i]))})}
+function tradeToggle(i){if(!TS||TS.state!=='active')return;const s=S.slots[i];if(!s||!s.hatched)return;const k=TS.mine.indexOf(i);
+ if(k>=0){TS.mine.splice(k,1);delete s.lock}else{if(s.lock)return;if(TS.mine.length>=20)return toast('Max 20 pets per trade');s.lock=TS.id;TS.mine.push(i)}
+ TS.myAcc=false;TS.theirAcc=false;sendOffer();renderTrade()}
+function tradeAccept(){if(!TS||TS.state!=='active')return;const need=TS.theirs.length-TS.mine.length;if(need>freeCount())return toast('Not enough pen space for this trade');if(!TS.mine.length&&!TS.theirs.length)return toast('Add at least one pet to the trade first');
+ TS.myAcc=true;net('tacc',{to:TS.pid,tid:TS.id,k:tradeKey()});checkComplete();renderTrade()}
+function tradeUnaccept(){if(!TS)return;TS.myAcc=false;net('tun',{to:TS.pid,tid:TS.id});renderTrade()}
+function checkComplete(){if(TS&&TS.myAcc&&TS.theirAcc&&!TS.done){TS.done=true;executeTrade()}}
+function executeTrade(){const t=TS;for(const i of t.mine){const q=S.slots[i];if(!q||q.lock!==t.id){endTrade('error',true);return}}
+ const free=t.mine.slice();for(let i=0;i<slotCount();i++)if(!S.slots[i])free.push(i);
+ if(t.theirs.length>free.length){endTrade('nospace',true);return}
+ for(const i of t.mine){S.slots[i]=null;rebuildSlot(i)}
+ t.theirs.forEach((pt,k)=>{const i=free[k];S.slots[i]=pt;rebuildSlot(i);S.idx[pt.sp]=1});
+ checkWeapons();save();beep(880,.2,'triangle',.07,1.6);setTimeout(()=>beep(1175,.25,'triangle',.07,1.4),150);
+ toast(`✅ Trade complete with <b>${esc(t.name)}</b>! You received ${t.theirs.length} pet${t.theirs.length===1?'':'s'}.`,6000);TS=null;renderTrade();renderMenu()}
+function endTrade(reason,notify=true){if(!TS)return;const t=TS;for(const i of t.mine){const q=S.slots[i];if(q&&q.lock===t.id)delete q.lock}if(notify)net('tx',{to:t.pid,tid:t.id});TS=null;renderTrade();
+ const msg={cancel:'Trade cancelled',decline:'You declined the trade',declined:t.name+' declined the trade',left:t.name+' left the server',timeout:t.name+" didn't answer",busy:t.name+' is busy right now',error:'Trade failed — your pets changed',nospace:'Trade failed — not enough pen space'}[reason];if(msg)toast('❌ '+esc(msg));renderMenu()}
+function renderTrade(){const w=$('twin');
+ if(!TS){w.style.display='none';w.dataset.tid='';w.innerHTML='';return}
+ w.style.display='flex';
+ if(w.dataset.tid!==TS.id){w.dataset.tid=TS.id;w.innerHTML=T_SKEL;$('tchatin').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')tradeChat()});$('tsend').onclick=tradeChat}
+ const act=TS.state==='active';
+ $('thead').innerHTML=`<div style="font-size:20px;font-weight:900;color:#ffe27a;margin-bottom:6px">🤝 Trading with ${esc(TS.name)}</div>`;
+ $('tnm').textContent=TS.name+' offers';
+ $('toffm').innerHTML=TS.mine.length?TS.mine.map(i=>`<div class="card"><div>${petName(S.slots[i])}</div>${act?`<button class="btn sm" onclick="tradeToggle(${i})">✖</button>`:''}</div>`).join(''):'<div class="card" style="opacity:.7">Nothing yet</div>';
+ $('toffo').innerHTML=TS.theirs.length?TS.theirs.map(pt=>`<div class="card"><div>${petName(pt)}</div></div>`).join(''):'<div class="card" style="opacity:.7">Nothing yet</div>';
+ let pool='';S.slots.forEach((q,i)=>{if(!q||!q.hatched)return;const on=TS.mine.includes(i);if(q.lock&&!on)return;pool+=`<div class="card" style="${on?'border-color:#7dff8a':''}"><div>${petName(q)}</div>${act?`<button class="btn sm" onclick="tradeToggle(${i})">${on?'Remove':'Add'}</button>`:''}</div>`});
+ $('tpool').innerHTML=pool||'<div class="card">You have no hatched pets.</div>';
+ const m=$('tmsgs');m.innerHTML=TS.chat.map(c=>c.sys?`<div style="opacity:.65;font-style:italic">${esc(c.m)}</div>`:`<div><b style="color:${c.mine?'#7dff8a':'#7dd3ff'}">${esc(c.who)}:</b> ${esc(c.m)}</div>`).join('');m.scrollTop=m.scrollHeight;
+ const need=TS.theirs.length-TS.mine.length,short=need>freeCount();let b='';
+ if(!act)b=`<div class="card" style="flex:1">⏳ Waiting for ${esc(TS.name)} to accept your trade request…</div><button class="btn" style="background:linear-gradient(#ff6a6a,#d42a3a);color:#fff" onclick="endTrade('cancel',true)">Cancel</button>`;
+ else{b=`<div class="card" style="flex:1 1 100%">You: ${TS.myAcc?'✅ accepted':'⏳ not yet'} &nbsp;|&nbsp; ${esc(TS.name)}: ${TS.theirAcc?'✅ accepted':'⏳ not yet'}</div>`;
+  if(short)b+=`<div class="card" style="flex:1 1 100%;color:#ff9a9a">⚠ Not enough pen space — you need ${need-freeCount()} more free slot(s) for this trade.</div>`;
+  b+=TS.myAcc?`<button class="btn" onclick="tradeUnaccept()">↩ Un-accept</button>`:`<button class="btn" ${short?'disabled':''} style="background:linear-gradient(#5aff7a,#1a9a3a);color:#fff" onclick="tradeAccept()">✅ Accept final offer</button>`;
+  b+=`<button class="btn" style="background:linear-gradient(#ff6a6a,#d42a3a);color:#fff" onclick="endTrade('decline',true)">❌ Decline</button>`}
+ $('tbtns').innerHTML=b}
+function tradeMsg(p){const ok=()=>TS&&TS.id===p.tid&&p.pid===TS.pid;
+ if(p.t==='tinv'){if(typeof p.tid!=='string'||p.tid.length>40)return;if(TS||TINV){net('tx',{to:p.pid,tid:p.tid,busy:1});return}TINV={tid:p.tid,pid:p.pid,name:cleanName(p.n)||'Player',at:Date.now()};beep(700,.15,'triangle',.07,1.5);setTimeout(()=>beep(900,.15,'triangle',.07,1.3),160);showInvite()}
+ else if(p.t==='tinvok'){if(ok()&&TS.state==='sent'){TS.state='active';TS.at=Date.now();addChat('',TS.name+' joined the trade — add pets and chat!',false,true)}}
+ else if(p.t==='tx'){if(ok())endTrade(p.busy?'busy':'declined',false);else if(TINV&&TINV.tid===p.tid&&p.pid===TINV.pid){TINV=null;hideInvite();toast('Trade request was cancelled')}}
+ else if(p.t==='toff'){if(!ok()||TS.state!=='active'||!Array.isArray(p.pets)||p.pets.length>20)return;const arr=p.pets.map(petIn);if(arr.some(x=>!x))return;TS.theirs=arr;TS.myAcc=false;TS.theirAcc=false;addChat('',TS.name+' changed their offer — accepts reset',false,true)}
+ else if(p.t==='tacc'){if(!ok()||TS.state!=='active')return;if(p.k===tradeKey()){TS.theirAcc=true;checkComplete();renderTrade()}else sendOffer()}
+ else if(p.t==='tun'){if(ok()){TS.theirAcc=false;renderTrade()}}
+ else if(p.t==='tchat'){if(!ok())return;const m=String(p.m||'').slice(0,120);if(m){addChat(TS.name,m,false);beep(600,.06,'sine',.04,1.2)}}}
 function tradeHTML(){
  if(!ONLINE)return '<div class="card">Trading needs an online server. On the start screen use <b>Create private server</b>, <b>Join with code</b> or <b>Public server</b>, then trade with the other players in your room.</div>';
- let h='';
- if(T.inn){const o=T.inn;h+=`<h3>📥 ${o.fromName} offers you:</h3><div class="card"><div>${petName(o.pet)}</div></div>`;
-  if(o.mySlot==null)h+='<h3>Choose one of your pets to give in return</h3>'+petPickList('tradeCounter')+'<button class="btn sm" onclick="cancelIn()">❌ Decline</button>';
-  else h+=`<div class="card">⏳ You offered ${petName(S.slots[o.mySlot])} — waiting for ${o.fromName} to confirm…</div><button class="btn sm" onclick="cancelIn()">Cancel</button>`;
-  h+='<hr>'}
- if(T.out){const o=T.out;h+=`<h3>📤 Your offer to ${o.toName}</h3><div class="card"><div>${petName(S.slots[o.slot])}</div></div>`;
-  if(o.counter)h+=`<h3>${o.toName} offers in return:</h3><div class="card"><div>${petName(o.counter)}</div><button class="btn sm" onclick="tradeAccept()">✅ Accept swap</button></div>`;else h+='<div class="card">⏳ Waiting for a counter-offer…</div>';
-  h+='<button class="btn sm" onclick="cancelOut()">❌ Cancel offer</button><hr>'}
+ let h='';if(TS)h+=`<div class="card"><div>🤝 Trade with <b>${esc(TS.name)}</b> ${TS.state==='sent'?'(waiting for an answer)':'in progress'}</div></div>`;
  h+='<h3>Players in this room</h3>';
  const ps=Object.entries(remotes);
  if(!ps.length)h+=`<div class="card">No other players right now. Share your room code: <b>${ROOM}</b></div>`;
- ps.forEach(([pid,r])=>{h+=`<div class="card"><div>🧑 <b>${r.name}</b></div><button class="btn sm" onclick="tradePick('${pid}')">Trade</button> <button class="btn sm" onclick="visitPen('${pid}')">🏡 Visit pen</button></div>`});
- if(TP)h+=`<h3>Pick a pet to offer ${TP.name}</h3>`+petPickList('tradeStartSlot');
+ ps.forEach(([pid,r])=>{h+=`<div class="card"><div>🧑 <b>${esc(r.name)}</b></div><div><button class="btn sm" ${TS?'disabled':''} onclick="tradeInvite('${pid}')">🤝 Trade</button> <button class="btn sm" onclick="visitPen('${pid}')">🏡 Visit pen</button></div></div>`});
  return h}
-function tradePick(pid){const r=remotes[pid];if(!r)return;TP={pid,name:r.name};renderMenu()}
-function tradeStartSlot(i){if(!TP)return;const t=TP;TP=null;tradeStart(t.pid,i)}
-function tradeStart(pid,slot){const s=S.slots[slot],r=remotes[pid];if(!s||!s.hatched||s.lock)return;if(!r){toast('That player left');renderMenu();return}
- if(T.out)cancelOut();const tid=MYID+Date.now().toString(36);s.lock=tid;T.out={tid,to:pid,toName:r.name,slot,counter:null,at:Date.now()};
- net('toffer',{to:pid,tid,n:NAME,pet:petOut(s)});toast('📤 Offer sent to '+r.name+' — waiting for their counter-offer…');renderMenu()}
-function cancelOut(notify=true){if(!T.out)return;const o=T.out,s=S.slots[o.slot];if(s&&s.lock===o.tid)delete s.lock;if(notify)net('tno',{to:o.to,tid:o.tid});T.out=null;renderMenu()}
-function cancelIn(notify=true){if(!T.inn)return;const o=T.inn;if(o.mySlot!=null){const s=S.slots[o.mySlot];if(s&&s.lock===o.tid)delete s.lock}if(notify)net('tno',{to:o.from,tid:o.tid});T.inn=null;renderMenu()}
-function tradeCounter(i){const o=T.inn;if(!o||o.mySlot!=null)return;const s=S.slots[i];if(!s||!s.hatched||s.lock)return;s.lock=o.tid;o.mySlot=i;net('tcounter',{to:o.from,tid:o.tid,n:NAME,pet:petOut(s)});renderMenu()}
-function tradeAccept(){const o=T.out;if(!o||!o.counter)return;const s=S.slots[o.slot];if(!s||s.lock!==o.tid){toast('Your pet is gone — trade cancelled');cancelOut();return}
- S.slots[o.slot]=o.counter;rebuildSlot(o.slot);S.idx[o.counter.sp]=1;net('tok',{to:o.to,tid:o.tid});toast(`✅ Trade complete! You got ${petName(o.counter)}`,5000);beep(880,.2,'triangle',.07,1.6);T.out=null;checkWeapons();save();renderMenu()}
-function tradeMsg(p){
- if(p.t==='toffer'){const pet=petIn(p.pet);if(!pet||typeof p.tid!=='string'||p.tid.length>40)return;if(T.inn)cancelIn();T.inn={tid:p.tid,from:p.pid,fromName:cleanName(p.n)||'Player',pet,mySlot:null,at:Date.now()};toast(`🤝 <b>${T.inn.fromName}</b> wants to trade!`,5000);beep(700,.15,'triangle',.06,1.5);openMenu('trade')}
- else if(p.t==='tcounter'){const o=T.out;if(!o||o.tid!==p.tid||p.pid!==o.to)return;const pet=petIn(p.pet);if(!pet)return;o.counter=pet;toast(`🤝 <b>${o.toName}</b> offered a pet in return!`,4000);openMenu('trade')}
- else if(p.t==='tok'){const o=T.inn;if(!o||o.tid!==p.tid||p.pid!==o.from||o.mySlot==null)return;const s=S.slots[o.mySlot];if(s&&s.lock===o.tid){S.slots[o.mySlot]=o.pet;rebuildSlot(o.mySlot);S.idx[o.pet.sp]=1;checkWeapons();toast(`✅ Trade complete! You got ${petName(o.pet)}`,5000);beep(880,.2,'triangle',.07,1.6);save()}T.inn=null;renderMenu()}
- else if(p.t==='tno'){if(T.out&&T.out.tid===p.tid&&p.pid===T.out.to){const n=T.out.toName;cancelOut(false);toast(`❌ ${n} cancelled the trade`)}if(T.inn&&T.inn.tid===p.tid&&p.pid===T.inn.from){const n=T.inn.fromName;cancelIn(false);toast(`❌ ${n} cancelled the trade`)}}}
-setInterval(()=>{const n=Date.now();if(T.out&&n-T.out.at>90000){cancelOut();toast('Trade offer expired')}if(T.inn&&n-T.inn.at>90000){cancelIn();toast('Trade offer expired')}},4000);
+setInterval(()=>{const n=Date.now();if(TINV&&n-TINV.at>30000)declineInvite();if(TS&&TS.state==='sent'&&n-TS.at>30000)endTrade('timeout',true)},2000);
 
 /* ================= BOOT ================= */
 buildWorld();buildPen();buildGuards();resetEggs();setWeaponVisual();
