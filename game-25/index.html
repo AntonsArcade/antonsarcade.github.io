@@ -66,7 +66,7 @@ const am=new Float32Array(480),ag=new THREE.BufferGeometry();ag.setAttribute('po
 function ambUpdate(tm,dt){for(let i=0;i<160;i++){const j=i*3;am[j]+=Math.sin(tm*.6+i)*.5*dt;am[j+1]+=Math.cos(tm*.8+i*2)*.3*dt;let x=am[j]-P.x,z=am[j+2]-P.z;x=((x+30)%60+60)%60-30;z=((z+30)%60+60)%60-30;am[j]=P.x+x;am[j+2]=P.z+z}ag.attributes.position.needsUpdate=true}
 function num(n,p,c){const fx=$('fx');if(fx.children.length>20)return;const v=new THREE.Vector3(p.x,p.y+2.5,p.z).project(cam);if(v.z>1)return;const d=document.createElement('div');d.className='dn';d.textContent=Math.floor(n);d.style.left=(v.x*.5+.5)*innerWidth+'px';d.style.top=(-v.y*.5+.5)*innerHeight+'px';d.style.color=c||'#fff';fx.appendChild(d);setTimeout(()=>d.remove(),800)}
 const EG=new THREE.SphereGeometry(.14,6,6),EM=new THREE.MeshBasicMaterial({color:0xffffff}),TG=new THREE.CylinderGeometry(.25,.4,1,6),CG=new THREE.ConeGeometry(2.2,1.6,6),TM=new THREE.MeshLambertMaterial({color:0x8a5a2b}),CM=new THREE.MeshLambertMaterial({color:0x2fbf4a}),GM=new THREE.MeshLambertMaterial({color:0x7dffb0,emissive:0x1a8a4a}),BG=new THREE.BoxGeometry(1,1,1);
-let CR=null;let wg,ents=[],projs=[],trails={},mazes=[],plats=[],intro=0,slow=0,LK=new THREE.Vector3(),boss=null,paused=true,yaw=0,pit=.5,weakT=0,saveT=0,ring=null;
+let wg,ents=[],projs=[],trails={},mazes=[],plats=[],intro=0,slow=0,LK=new THREE.Vector3(),boss=null,paused=true,yaw=0,pit=.5,weakT=0,saveT=0,ring=null;
 const P={x:0,z:0,y:0,vy:0,hp:100,cd:0,ab:0,dd:0,inv:0,sw:0,fx:0,fz:-1,dash:0,hs:null,atk:false,st:100,run:false,tired:false};
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.65,metalness:.08});
 const pl=new THREE.Group();scene.add(pl);
@@ -150,7 +150,7 @@ function startBoss(e){boss=e;$('boss').style.display='block';intro=e.b.core===1?
 function toast(t,s){const m=$("msg");m.textContent=t;m.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>m.style.opacity=0,s?1800:4200)}
 function gain(m,x){S.money+=m;S.xp+=x;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;P.hp=maxhp();toast("LEVEL UP! You are level "+S.lv,1)}}
 function hurt(n){if(P.inv>0||paused||intro>0)return;P.hp-=n;P.hs=.12;burst(P.x,1.5,P.z,0xff3344,16,6);shk=.5;$('vg').classList.add('hit');setTimeout(()=>$('vg').classList.remove('hit'),150);if(P.hp<=0)die()}
-function die(){toast("DEFEATED\nYou lose 10% of your money. Back to the start!");S.money=Math.floor(S.money*.9);P.hp=maxhp();P.x=P.z=0;if(CR&&!CR.done)resetCourse();ents.forEach(e=>{if(e.boss){e.act=false;e.hp=e.max}});boss=null;$("boss").style.display="none";save()}
+function die(){toast("DEFEATED\nYou lose 10% of your money. Back to the start!");S.money=Math.floor(S.money*.9);P.hp=maxhp();P.x=P.z=0;ents.forEach(e=>{if(e.boss){e.act=false;e.hp=e.max}});boss=null;$("boss").style.display="none";save()}
 function hit(e,n){if(!ents.includes(e))return;if(e.boss&&e.b&&e.b.id!=="mac_return"){if(!bossReady(e))return;n*=wReq(e)}e.hp-=n;e.fl=.1;e.act=true;const q=e.m.position;burst(q.x,1.6,q.z,e.col,8,6);num(n,q,e.boss?'#ffd166':'#fff');shk=Math.max(shk,.15);if(e.hp<=0)kill(e)}
 function kill(e){const q=e.m.position;burst(q.x,1.5,q.z,e.col,e.boss?90:30,e.boss?14:8);burst(q.x,1.5,q.z,0xffd166,e.boss?40:10,10);shk=Math.max(shk,e.boss?1:.2);if(e.boss)slow=1.3;ents.splice(ents.indexOf(e),1);wg.remove(e.m);gain(e.rew.m,e.rew.x);if(e.vq&&--e.vq.left<=0)saveVillage(e.vq);
 if(e.boss){if(boss===e){boss=null;$("boss").style.display="none"}const b=e.b;S.def[b.id]=1;if(b.id!=='mac_return')nextBoss(b,e.m.position);(trails[b.id]||[]).forEach(g=>wg.remove(g));let t="VICTORY: "+b.name+"\n+$"+e.rew.m+"  +"+e.rew.x+" XP";
@@ -899,7 +899,7 @@ function mkIsland(x,z,r,h,col){const g=new THREE.Group(),rm=new THREE.MeshStanda
 const top=new THREE.Mesh(new THREE.BoxGeometry(r*2,2.2,r*2),rm);top.position.set(x,h-1.1,z);top.castShadow=top.receiveShadow=true;g.add(top);
 const cone=new THREE.Mesh(new THREE.ConeGeometry(r*1.3,r*1.7,4),rm);cone.rotation.x=PI;cone.rotation.y=PI/4;cone.position.set(x,h-2.2-r*.85,z);cone.castShadow=true;g.add(cone);
 const gl=new THREE.MeshBasicMaterial({color:0x7c9cff});[[0,r-.12,r*2,.25],[0,-r+.12,r*2,.25],[r-.12,0,.25,r*2],[-r+.12,0,.25,r*2]].forEach(q=>{const b=new THREE.Mesh(BG,gl);b.scale.set(q[2],.12,q[3]);b.position.set(x+(q[2]<1?q[0]:0),h+.02,z+(q[2]<1?0:q[1]));g.add(b)});
-g.isl=1;wg.add(g);plats.push({x0:x-r,x1:x+r,z0:z-r,z1:z+r,h});ISL.push({x,z,r,h})}
+wg.add(g);plats.push({x0:x-r,x1:x+r,z0:z-r,z1:z+r,h});ISL.push({x,z,r,h})}
 {const o=mk;mk=function(x,z,q){const e=o(x,z,q);e.hy=0;return e}}
 {const o=spawnBoss;spawnBoss=function(b,j,a,pos,st){const e=o(b,j,a,pos,st);if(a===2&&!pos){const p=e.m.position;mkIsland(p.x,p.z,19,0,0x6a3f8f);e.hy=0;p.y=0;
 const sx=st?st[0]:bprev(b,j,a)[0],sz=st?st[1]:bprev(b,j,a)[1],dx=p.x-sx,dz=p.z-sz,L=Math.hypot(dx,dz)||1,n=Math.max(1,Math.floor(L/34));for(let k=1;k<n;k++){const f=k/n,jit=(R()-.5)*14;mkIsland(sx+dx*f-dz/L*jit,sz+dz*f+dx/L*jit,5.5+R()*3,2+R()*16,0x4a4f7a)}}return e}}
@@ -911,7 +911,7 @@ skyG.traverse(o2=>{if(o2.material&&o2.material.uniforms&&o2.material.uniforms.t)
 P.fu=1;P.fly=null;const lb=B.find(b=>b.nm==='King Blob Revenge');P.lis=(lb&&!S.def[lb.id])?LIS_TIME:0;
 if(!S.own.includes('jetpack')){S.own.push('jetpack');autoSlot('jetpack');save();setTimeout(()=>speak("A SPACE BEACON HANDS YOU A JETPACK!\nFuel is short, so hop from island to island.\nHold Space in the air to fly. C = dive.",9000),2500)}}}}
 function fallVoid(){P.x=P.z=0;P.y=3;P.vy=0;P.fly=null;if(P.lis>0)P.lis=Math.max(5,P.lis-10);speak("YOU FELL INTO THE VOID!\nBack to the station.",3500);hurt(maxhp()*.08)}
-function lisTick(dt){if(CR&&!CR.done)return;const lb=B.find(b=>b.nm==='King Blob Revenge');if(!lb||S.def[lb.id]){P.lis=0;return}if(boss)return;if(P.lis>0){P.lis-=dt;if(P.lis<=0){P.lis=LIS_TIME;P.x=P.z=0;P.y=3;P.vy=0;P.fly=null;speak("OXYGEN RAN OUT!\nYou blacked out and drifted back to the station.\nTry again!",4500)}}}
+function lisTick(dt){const lb=B.find(b=>b.nm==='King Blob Revenge');if(!lb||S.def[lb.id]){P.lis=0;return}if(boss)return;if(P.lis>0){P.lis-=dt;if(P.lis<=0){P.lis=LIS_TIME;P.x=P.z=0;P.y=3;P.vy=0;P.fly=null;speak("OXYGEN RAN OUT!\nYou blacked out and drifted back to the station.\nTry again!",4500)}}}
 /* ---- playtime reward and per-frame tick ---- */
 function giveEvoJet(){S.ptr=1;if(!S.own.includes('jetpack'))S.own.push('jetpack');S.evo.jetpack=1;autoSlot('jetpack');save();speak("2 HOURS OF PLAYTIME!\nYou earned a free EVOLVED JETPACK!",8000)}
 let ptAcc=0,hudA=0,xhS='',pn0=0;
@@ -930,14 +930,14 @@ if(S.area===2){if(P.y<-60)fallVoid();lisTick(dt)}
 flyModelTick(dt,T);
 hudA-=dt;if(hudA<=0){hudA=.15;const w=WP[S.eq],xs=(P.scope?'s':(w&&w.v?'x':'n'));if(xs!==xhS){xhS=xs;$("xh").style.display=xs==='x'?'block':'none';$("scope").style.display=xs==='s'?'block':'none'}
 $("sl").innerHTML=S.slots.map((id,i)=>`${'123'[i]}: ${id?(id===S.eq||id===P.fly?'<b>'+WP[id].n+'</b>':WP[id].n):'-'}`).join(' &nbsp; ');
-const mi=mobId(),jo=S.own.includes('jetpack')&&!P.fly&&(!mi||mi==='jetpack');$("fb").style.display=(mi||jo)?'block':'none';$("fi").style.width=cl((jo?(P.fuel||0)/(S.evo.jetpack?220:100):P.fu)*100,0,100)+'%';$("lis").textContent=P.lis>0&&!(CR&&!CR.done)?"OXYGEN "+Math.ceil(P.lis)+"s  "+kbrDir():"";$("lis").style.color=P.lis>0&&P.lis<20?'#ff5a5a':'#ffd166';
+const mi=mobId(),jo=S.own.includes('jetpack')&&!P.fly&&(!mi||mi==='jetpack');$("fb").style.display=(mi||jo)?'block':'none';$("fi").style.width=cl((jo?(P.fuel||0)/(S.evo.jetpack?220:100):P.fu)*100,0,100)+'%';$("lis").textContent=P.lis>0?"OXYGEN "+Math.ceil(P.lis)+"s  "+kbrDir():"";$("lis").style.color=P.lis>0&&P.lis<20?'#ff5a5a':'#ffd166';
 const sb=$("bS");if(sb)sb.style.display=(w&&w.sc)?'block':'none'}}
 /* ---- touch buttons ---- */
 {const mob=$("mob");const mkb=(id,txt,r,b,w)=>{mob.insertAdjacentHTML('beforeend',`<button id="${id}" style="right:calc(env(safe-area-inset-right,0px) + ${r}px);bottom:calc(env(safe-area-inset-bottom,0px) + ${b}px);${w?'width:'+w+'px;':''}">${txt}</button>`)};
 [['bK0','1',20],['bK1','2',86],['bK2','3',152]].forEach((q,i)=>{mkb(q[0],q[1],q[2],200,56);tb(q[0],()=>{K[SLK[i]]=1;slotPress(i)},()=>K[SLK[i]]=0);$(q[0]).addEventListener("touchcancel",()=>K[SLK[i]]=0)});
 mkb('bDn','Down',190,24);tb('bDn',()=>K.KeyC=1,()=>K.KeyC=0);mkb('bS','Scope',20,270);$("bS").style.display='none';tb('bS',()=>{if(WP[S.eq].sc)P.scope=!P.scope});
 $("bJ").addEventListener("touchstart",()=>K.Space=1,{passive:true});$("bJ").addEventListener("touchend",()=>K.Space=0);$("bJ").addEventListener("touchcancel",()=>K.Space=0)}
-ARR[2]="SPACE\nA black void. The stars are going out, one by one.\nFirst, fly through the glowing rings of Lost in Space. Then hunt down King Blob Revenge before your oxygen runs out!";
+ARR[2]="SPACE\nA black void. The stars are going out, one by one.\nHop between the floating islands with your jetpack. Somewhere out there King Blob Revenge waits. Find him before your oxygen runs out!";
 
 /* ===== REALISM PASS ===== */
 const SUND=new THREE.Vector3(45,90,30).normalize();
@@ -1128,7 +1128,7 @@ pr.on('open',()=>{pvStatus('Found the matchmaking service, joining room '+code+'
 c.on('close',()=>{if(PV.on){speak('The host left the match.',3000);setTimeout(()=>pvLeave(1),1500)}else if(PV.conn===c){pvFail('The host closed the room.')}})});
 setTimeout(()=>{if(!ok&&PV.peer===pr)pvFail('Could not connect to that room (check the code, and that the host is still on the PvP screen).')},25000)}catch(e){pvFail('Could not start online play: '+e.message)}}
 function pvStart(){if(!PV.host||PV.pl.length<PVM[PV.mode].length)return;PV.sc=[0,0];PV.round=0;const m={t:'start',mode:PV.mode,pl:PV.pl.map(p=>({id:p.id,team:p.team,name:p.name,max:p.max}))};PV.conns.forEach(c=>c.send(m));pvEnter(m);setTimeout(pvRound,600)}
-function pvEnter(m){CR=null;P.free=false;PV.on=1;PV.over=0;PV.mode=m.mode;PV.pl=m.pl.map(p=>{const q=Object.assign({x:0,y:0,z:0,fx:0,fz:1,hp:100,alive:1,eq:'stick',lc:0,ts:0},p);q.hp=q.max||100;return q});PV.me=PV.host?0:(PV.me||0);PV.prevArea=S.area;S.area=1;buildArena();PV.av={};
+function pvEnter(m){PV.on=1;PV.over=0;PV.mode=m.mode;PV.pl=m.pl.map(p=>{const q=Object.assign({x:0,y:0,z:0,fx:0,fz:1,hp:100,alive:1,eq:'stick',lc:0,ts:0},p);q.hp=q.max||100;return q});PV.me=PV.host?0:(PV.me||0);PV.prevArea=S.area;S.area=1;buildArena();PV.av={};
 for(const p of PV.pl)if(p.id!==PV.me)PV.av[p.id]=pvAvatar(p);au.material.color.setHex(PVC[PV.pl[PV.me].team]);pl.visible=true;closeMenu();$("pvs").style.display="block";pvHud()}
 function buildArena(){if(wg)scene.remove(wg);wg=new THREE.Group();scene.add(wg);ents=[];projs=[];trails={};mazes=[];boss=null;$("boss").style.display="none";plats=[];palms=[];TW=null;VQ.length=0;const bc=new THREE.Color(0x8fc4ff);scene.background=bc;scene.fog=new THREE.Fog(bc,70,300);ams.material.color.set(0xfff2a0);
 skyG=new THREE.Group();cloudG=new THREE.Group();skyG.add(cloudG);wg.add(skyG);setEnv(0);
@@ -1227,8 +1227,8 @@ let vx=f*iz+r*ix,vz=g*iz+s*ix;const want=(K.ShiftLeft||K.ShiftRight||P.run)&&il>
 if(il>.1&&P.dash<=0){P.fx=vx/il;P.fz=vz/il}
 let mx=vx*sp,mz=vz*sp;if(P.dash>0){P.dash-=dt;mx=P.fx*(P.rm?30:22);mz=P.fz*(P.rm?30:22);if(P.rm)ents.slice().forEach(e=>{if(!P.rm.has(e)&&Math.hypot(e.m.position.x-P.x,e.m.position.z-P.z)<3.5+e.s){P.rm.add(e);hit(e,dm()*4)}})}
 const nx=P.x+mx*dt,nz=P.z+mz*dt;if(!blocked(nx,P.z))P.x=nx;if(!blocked(P.x,nz))P.z=nz;P.x=cl(P.x,-330,330);P.z=cl(P.z,-330,330);if(S.area===0&&!S.def[B[0].id]){const dd=Math.hypot(P.x,P.z);if(dd>42){P.x*=42/dd;P.z*=42/dd;if((P.wm=(P.wm||0)-dt)<=0){P.wm=3;toast('A mysterious force stops you.\nDefeat Macaroni first!',1)}}}
-if(P.free&&!PV.on){P.vy=((K.Space?1:0)-((K.KeyC||K.ControlLeft)?1:0))*16;P.y=cl(P.y+P.vy*dt,-40,160);P.g=false;P.fly=null}else{flyStep(dt);jetStep(dt);P.vy-=(P.fly?0:24)*dt;P.y+=P.vy*dt;const fl=fh(P.x,P.z,P.y);P.g=P.y<=fl+.05;if(P.y<=fl&&P.vy<=0){P.y=fl;P.vy=0;P.g=true}}
-P.cd-=dt;P.ab-=dt;P.dd-=dt;P.inv-=dt;P.sw-=dt;if(P.hs!==null)P.hs-=dt;if(P.atk)attack();if(CR&&!CR.done&&!PV.on)courseUpdate(dt);
+flyStep(dt);jetStep(dt);P.vy-=(P.fly?0:24)*dt;P.y+=P.vy*dt;const fl=fh(P.x,P.z,P.y);P.g=P.y<=fl+.05;if(P.y<=fl&&P.vy<=0){P.y=fl;P.vy=0;P.g=true}
+P.cd-=dt;P.ab-=dt;P.dd-=dt;P.inv-=dt;P.sw-=dt;if(P.hs!==null)P.hs-=dt;if(P.atk)attack();
 ents.slice().forEach(e=>ai(e,dt));VQ.forEach(v=>{const dv=Math.hypot(P.x-v.x,P.z-v.z);if(v.st===0&&dv<26){v.st=1;raid(v);toast('VILLAGE UNDER ATTACK!\nDefeat the raiders!',1)}else if(v.st===1&&dv>120){ents.filter(e=>e.vq===v).forEach(e=>{wg.remove(e.m);ents.splice(ents.indexOf(e),1)});v.st=0}});
 for(let i=projs.length-1;i>=0;i--){const q=projs[i];burst(q.m.position.x,q.m.position.y,q.m.position.z,q.fr?0x99ffff:0xff6633,1,.5);q.m.position.x+=q.dx*q.sp*dt;q.m.position.z+=q.dz*q.sp*dt;if(q.vy)q.m.position.y+=q.vy*dt;q.l-=dt;let dead=q.l<=0;
 if(q.fr&&!q.vis){for(const e of ents){if(Math.hypot(e.m.position.x-q.m.position.x,e.m.position.z-q.m.position.z)<e.s*1.1+.7&&pvY(e,q)){q.ex?blast(q.m.position.x,q.m.position.z,q.ex,q.d):hit(e,q.d);dead=true;break}}}
@@ -1239,7 +1239,7 @@ if(P.hp<maxhp()&&!boss)P.hp=Math.min(maxhp(),P.hp+dt*1.5);
 saveT+=dt;if(saveT>10){saveT=0;save()}}
 pl.position.set(P.x,P.y,P.z);pl.rotation.y=Math.atan2(P.fx,P.fz)+PI;animWeapon();pb.material.emissive.setHex(P.hs>0?0xff0000:P.inv>0?0x2244ff:0);
 const cd=9,pe=Math.max(pit,0),cx=P.x+Math.sin(yaw)*Math.cos(pe)*cd,cy=1.8+Math.sin(pe)*cd,cz=P.z+Math.cos(yaw)*Math.cos(pe)*cd;const tf=P.scope?20:(intro>0?52:P.running?80:65);if(Math.abs(cam.fov-tf)>.05){cam.fov+=(tf-cam.fov)*.1;cam.updateProjectionMatrix()}shk*=.9;let lx=P.x,ly=P.y+1.6,lz=P.z;if(intro>0&&boss){lx=boss.m.position.x;ly=boss.m.position.y+2;lz=boss.m.position.z}const so=intro>0?0:1.3,sx=Math.cos(yaw)*so,sz=-Math.sin(yaw)*so;LK.lerp(new THREE.Vector3(lx+sx,ly,lz+sz),.12);cam.position.set(cx+sx+(R()-.5)*shk,Math.max(.5,cy)+P.y+(R()-.5)*shk,cz+sz+(R()-.5)*shk);cam.lookAt(LK.x,LK.y+(pit<0?-pit*cd*1.1:0),LK.z);
-hudT-=dt;if(hudT<=0){hudT=.1;$("lv").textContent="Level "+S.lv;$("hp").style.width=cl(P.hp/maxhp()*100,0,100)+"%";$("xp").style.width=cl(S.xp/need(S.lv)*100,0,100)+"%";$("mn").textContent="Money $"+S.money+"  XP "+S.xp+"/"+need(S.lv);$("wp").textContent=wn()+(P.ab>0?"  skill "+Math.ceil(P.ab)+"s":"  skill ready (Q)");$("ar").textContent=AREAS[S.area][0];$("st").style.width=P.st+"%";const ob=ents.find(e=>e.boss),vv=VQ.filter(v=>v.st<2).sort((p,q)=>Math.hypot(p.x-P.x,p.z-P.z)-Math.hypot(q.x-P.x,q.z-P.z))[0];let oh='';if(ob){const dx=ob.m.position.x-P.x,dz=ob.m.position.z-P.z,an=Math.atan2(dx*Math.cos(yaw)-dz*Math.sin(yaw),-dx*Math.sin(yaw)-dz*Math.cos(yaw));oh+=`<b style="transform:rotate(${an}rad)">▲</b> ${ob.b.name} ${Math.floor(Math.hypot(dx,dz))}m<br>`}if(vv)oh+=`Village in danger: ${Math.floor(Math.hypot(vv.x-P.x,vv.z-P.z))}m (${VQ.filter(v=>v.st===2).length}/3 saved)`;if(CR&&!CR.done){const g=CR.g[CR.k],dx=g.x-P.x,dz=g.z-P.z,an=Math.atan2(dx*Math.cos(yaw)-dz*Math.sin(yaw),-dx*Math.sin(yaw)-dz*Math.cos(yaw));oh=`<b style="transform:rotate(${an}rad)">▲</b> Ring ${CR.k+1}/8 - ${Math.floor(Math.hypot(dx,g.y-P.y,dz))}m<br><b style="font-size:26px;color:${CR.t<15?'#ff4444':'#ffd166'}">${Math.max(0,Math.ceil(CR.t))}s</b>`}$("obj").innerHTML=oh}
+hudT-=dt;if(hudT<=0){hudT=.1;$("lv").textContent="Level "+S.lv;$("hp").style.width=cl(P.hp/maxhp()*100,0,100)+"%";$("xp").style.width=cl(S.xp/need(S.lv)*100,0,100)+"%";$("mn").textContent="Money $"+S.money+"  XP "+S.xp+"/"+need(S.lv);$("wp").textContent=wn()+(P.ab>0?"  skill "+Math.ceil(P.ab)+"s":"  skill ready (Q)");$("ar").textContent=AREAS[S.area][0];$("st").style.width=P.st+"%";const ob=ents.find(e=>e.boss),vv=VQ.filter(v=>v.st<2).sort((p,q)=>Math.hypot(p.x-P.x,p.z-P.z)-Math.hypot(q.x-P.x,q.z-P.z))[0];let oh='';if(ob){const dx=ob.m.position.x-P.x,dz=ob.m.position.z-P.z,an=Math.atan2(dx*Math.cos(yaw)-dz*Math.sin(yaw),-dx*Math.sin(yaw)-dz*Math.cos(yaw));oh+=`<b style="transform:rotate(${an}rad)">▲</b> ${ob.b.name} ${Math.floor(Math.hypot(dx,dz))}m<br>`}if(vv)oh+=`Village in danger: ${Math.floor(Math.hypot(vv.x-P.x,vv.z-P.z))}m (${VQ.filter(v=>v.st===2).length}/3 saved)`;$("obj").innerHTML=oh}
 const tm=now/1000;if(!paused){partUpdate(dt);ambUpdate(tm,dt)}
 if(skyG){skyG.position.set(P.x,0,P.z);cloudG.rotation.y=tm*.008}
 sun.position.set(P.x+45,90,P.z+30);sun.target.position.set(P.x,0,P.z);
@@ -1248,23 +1248,5 @@ ents.forEach((e,i)=>{const b=e.m.children[0],k=Math.sin(tm*5+i);b.position.y=1+M
 const mvg=(K.KeyW||K.KeyA||K.KeyS||K.KeyD||jx||jz)&&!paused;legs[0].rotation.x=mvg?Math.sin(tm*(P.running?16:10))*.55:0;legs[1].rotation.x=-legs[0].rotation.x;
 ren.render(scene,cam)}
 const wn=()=>(S.evo[S.eq]?"Evolved ":"")+WP[S.eq].n;
-/* ===== LOST IN SPACE (ring course from index 22, replaces the oxygen hunt; King Blob Revenge appears after it) ===== */
-{const o=spawnBoss;spawnBoss=function(b,j,a,pos,st){if(b&&b.mz==='Lost in Space'&&a===2&&!pos&&!S.lisC&&!PV.on){startCourse(b);return null}return o(b,j,a,pos,st)}}
-{const o=spawnWeak;spawnWeak=function(a){if(CR&&!CR.done)return;return o(a)}}
-{const o=build;build=function(a){CR=null;P.free=false;o(a);if(a===2){P.lis=0;if(CR&&!CR.done){CR.hid=[];let first=1;wg.children.forEach(g=>{if(g.isl){if(first)first=0;else{g.visible=false;CR.hid.push(g)}}})}}}}
-function startCourse(b){CR={b,k:0,t:70,g:[],r:[],hid:[],done:false};P.free=true;P.fly=null;P.x=0;P.z=0;P.y=30;P.vy=0;ents.filter(e=>e.w).forEach(e=>wg.remove(e.m));ents=ents.filter(e=>!e.w);
-for(let k=0;k<8;k++){const gx=Math.sin(k*1.3)*55,gz=-(k+1)*36,gy=30+Math.sin(k*1.9)*22,m=new THREE.Mesh(new THREE.TorusGeometry(6,.5,8,28),new THREE.MeshBasicMaterial({color:0x44ddff}));m.position.set(gx,gy,gz);wg.add(m);CR.g.push({m,x:gx,y:gy,z:gz})}
-for(let i=0;i<80&&CR.r.length<40;i++){const s=2+R()*4,x=(R()-.5)*150,y=8+R()*70,z=-R()*300;if(CR.g.some(g=>Math.hypot(g.x-x,g.y-y,g.z-z)<s+11)||Math.hypot(x,y-30,z)<s+10)continue;const m=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),mat(0x6a6a7a));m.position.set(x,y,z);m.rotation.set(R()*3,R()*3,0);wg.add(m);CR.r.push({m,s})}
-toast('LOST IN SPACE!\nFly through all 8 glowing rings.\nHold Space to rise, C to dive. You only have 70 seconds!')}
-function resetCourse(){const c=CR;c.k=0;c.t=70;c.g.forEach(g=>g.m.material.color.setHex(0x44ddff));P.x=0;P.z=0;P.y=30;P.vy=0;P.hp=maxhp()}
-function endCourse(){const c=CR,b=c.b,rm=Math.floor(60+b.i*35),rx=Math.floor(40+b.i*25);c.done=true;P.free=false;c.g.concat(c.r).forEach(o=>wg.remove(o.m));c.hid.forEach(g=>g.visible=true);P.x=0;P.z=0;P.y=3;P.vy=0;P.lis=0;S.lisC=1;
-gain(rm,rx);toast('LOST IN SPACE COMPLETE!\n+$'+rm+'  +'+rx+' XP\nKing Blob Revenge is waiting out there...');save();
-const all=B.filter(z=>z.a===b.a);spawnBoss(b,all.indexOf(b),b.a,null,[0,0])}
-function courseUpdate(dt){const c=CR,g=c.g[c.k];c.t-=dt;g.m.material.color.setHex(Math.floor(performance.now()/200)%2?0xffd166:0xfff2b0);g.m.rotation.y+=dt;
-if(Math.hypot(P.x-g.x,P.y+1-g.y,P.z-g.z)<7){g.m.material.color.setHex(0x55ff88);burst(g.x,g.y,g.z,0x55ff88,50,10);c.k++;
-if(c.k>=8){endCourse();return}
-toast('Ring '+c.k+'/8',1)}
-for(const r of c.r)if(P.inv<=0&&Math.hypot(P.x-r.m.position.x,P.y+1-r.m.position.y,P.z-r.m.position.z)<r.s+1.3){hurt(10);P.inv=.9;c.t-=3;shk=.6;const dx=P.x-r.m.position.x,dz=P.z-r.m.position.z,l=Math.hypot(dx,dz)||1;P.x+=dx/l*6;P.z+=dz/l*6;break}
-if(c.t<=0){toast('TIME UP!\nBack to the start. Try again!');resetCourse()}}
 resize();mainMenu();requestAnimationFrame(frame);
 </script></body></html>
