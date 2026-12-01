@@ -68,7 +68,7 @@ h3{margin:6px 0;font-size:15px;color:#ffe27a}
 <div id="popup"></div>
 <div id="menu"><div id="mp"><div id="tabs"></div><button class="btn sm" id="x" onclick="closeMenu()">✕</button><div id="mc"></div></div></div>
 <div id="start"><h1>🥚 STEAL AN EGG</h1>
-<p>Sneak into monster nests, snatch wild eggs and outrun the guardians back to your pen. Hatch them for passive cash — even while you're offline!<br><br><b>WASD / Arrows</b> move • <b>Arrow keys</b> / drag mouse / Q,E camera • <b>Space</b> swing weapon • <b>B</b> menu • <b>H</b> home<br>Stand on the treadmill (east of the pen) to train your speed.</p>
+<p>Sneak into monster nests, snatch wild eggs and outrun the guardians back to your pen. Hatch them for passive cash — even while you're offline!<br><br><b>WASD / Arrows</b> move • <b>Arrow keys</b> / drag mouse / Q,E camera • <b>Space</b> swing weapon • <b>B</b> menu • <b>H</b> home<br>Stand on the treadmill (east of the pen) to train your speed.<br>Online: swing your weapon at a rival carrying an egg to knock it out of their hands!</p>
 <div id="away" style="color:#7dff8a;font-weight:800"></div>
 <input id="uname" maxlength="39" placeholder="Your GitHub username" autocomplete="off">
 <input id="rcode" maxlength="12" placeholder="Room code (to join a private server)" autocomplete="off" style="text-transform:uppercase">
@@ -93,7 +93,7 @@ const TIERS=[
 {n:'Celestial',c:'#ffb0e8',base:5e10},{n:'Astral',c:'#a0b4ff',base:3e11},{n:'Primal',c:'#7dffb0',base:2e12},{n:'Ancient',c:'#d4a060',base:1.5e13},{n:'Omega',c:'#ff5a3a',base:1e14},
 {n:'Transcendent',c:'#60e0ff',base:8e14},{n:'Infinite',c:'#ffffff',base:6e15},{n:'Godly',c:'#ffd84a',base:5e16},{n:'Ultimate',c:'#ff4ad0',base:4e17},{n:'Supreme',c:'#4affd8',base:3e18},
 {n:'Empyrean',c:'#b0ff4a',base:2.5e19},{n:'Paradox',c:'#c04aff',base:2e20},{n:'Genesis',c:'#ff9a4a',base:1.6e21},{n:'Absolute',c:'#4a8aff',base:1.3e22},{n:'Origin',c:'#fff08a',base:1e23}];
-['Ethereal','Titanic','Sovereign','Monarch','Imperial','Eonic','Arcane','Mystic','Revered','Exalted','Hallowed','Sacred','Ascendant','Zenith','Pinnacle','Culminant','Paramount','Peerless','Matchless','Unrivaled','Unfathomable','Boundless','Limitless','Immortal','Omniscient'].forEach((n,j)=>{TIERS.push({n,c:'#'+new THREE.Color().setHSL(((j*29)%360)/360,.9,.7).getHexString(),base:1e23*Math.pow(10,(j+1)*1.55)})});
+['Ethereal','Titanic','Sovereign','Monarch','Imperial','Eonic','Arcane','Mystic','Revered','Exalted','Hallowed','Sacred','Ascendant','Zenith','Pinnacle','Culminant','Paramount','Peerless','Matchless','Unrivaled','Unfathomable','Boundless','Limitless','Immortal','Omniscient','Omnipotent','Everlasting','Unending','Infinitum','Transfinite','Aleph','Cardinal','Ordinal','Axiomatic','Theorem','Lemma','Corollary','Postulate','Tenet','Doctrine','Canon','Scripture','Gospel','Mythos','Legend','Saga','Epic','Opus','Magnum','Zeitgeist','Ascension','Apotheosis','Deification','Exaltation','Nirvanic','Enlightened','Awakened','Realized','Manifest','Incarnate','Avatar','Aeonian','Perpetual','Evermore','Forevermore','Beyondial','Hyperborean','Supernal','Empyreal','Ethereum','Celestine','Stellarian','Cosmogenic','Panoramic','Pantheonic'].forEach((n,j)=>{TIERS.push({n,c:'#'+new THREE.Color().setHSL(((j*29)%360)/360,.9,.7).getHexString(),base:1e23*Math.pow(10,(j+1)*1.55)})});
 const TIER_HINT=['Smooth plain egg','Small dots','Dots + a belt stripe','Belt + 3 small spikes','5 spikes','7 spikes + belt','8 big spikes + floating ring','Tall egg, 10 spikes + ring','12 spikes + two floating rings','14 spikes, two rings + golden orbs'];
 const MUTS=[
 {n:'Silver',m:1.5,w:40,c:0xd8dee6,st:'m',a:0},{n:'Bloom',m:2,w:28,c:0xff9ad0,st:'g',a:1},{n:'Golden',m:3,w:16,c:0xffc933,st:'m',a:2,e:0x6a4000},
@@ -266,29 +266,130 @@ Reality Core|-|-|crystal|Reality Anchor|-|Real
 Multiverse Nexus|-|-|orb|Nexus Overseer|-|Multiversal
 Omniverse Gate|-|-|pillar|Gate Keeper|-|Omni
 The Final Frontier|-|-|spike|Final Boss|-|Final
-Egg of Everything|fff8d8|ffffff|bigegg|The Prime Egg|ffd84a|Prime`.split('\n').forEach((l,j)=>{const a=l.trim().split('|'),h=(j*47)%360,col=(v,f)=>v==='-'?f:parseInt(v,16);BIOMES.push({n:a[0],g:col(a[1],hxc(h,.45,.4)),s:col(a[2],hxc(h+25,.5,.6)),d:a[3],gn:a[4],gc:col(a[5],hxc(h+180,.5,.4)),pre:a[6]})});
+Egg of Everything|fff8d8|ffffff|bigegg|The Prime Egg|ffd84a|Prime
+Ashen Wastes|-|-|spike|Ashen Warden|-|Ashen
+Gilded Labyrinth|-|-|gear|Gilded Tyrant|-|Gilded
+Hollow Hollow|-|-|stalk|Hollow Wraith|-|Hollow
+Verdant Depths|-|-|coral|Verdant Colossus|-|Verdant
+Sunken Caverns|-|-|mushroom|Sunken Devourer|-|Sunken
+Ember Spire|-|-|crystal|Ember Sentinel|-|Ember
+Rime Forge|-|-|flame|Rime Behemoth|-|Rime
+Gleaming Sanctum|-|-|pillar|Gleaming Marauder|-|Gleaming
+Withered Garden|-|-|bush|Withered Reaper|-|Withered
+Radiant Citadel|-|-|tower|Radiant Titan|-|Radiant
+Molten Grove|-|-|tree|Molten Overlord|-|Molten
+Tangled Expanse|-|-|cloud|Tangled Archon|-|Tangled
+Shattered Dominion|-|-|orb|Shattered Sentinel|-|Shattered
+Drifting Reach|-|-|rock|Drifting Behemoth|-|Drifting
+Humming Frontier|-|-|dead|Humming Marauder|-|Humming
+Woven Reach|-|-|rock|Woven Reaper|-|Woven
+Scorched Frontier|-|-|dead|Scorched Titan|-|Scorched
+Silent Wastes|-|-|spike|Silent Overlord|-|Silent
+Roaring Labyrinth|-|-|gear|Roaring Archon|-|Roaring
+Veiled Hollow|-|-|stalk|Veiled Warden|-|Veiled
+Crowned Depths|-|-|coral|Crowned Tyrant|-|Crowned
+Fallen Caverns|-|-|mushroom|Fallen Wraith|-|Fallen
+Rising Spire|-|-|crystal|Rising Colossus|-|Rising
+Splintered Forge|-|-|flame|Splintered Devourer|-|Splintered
+Mirrored Sanctum|-|-|pillar|Mirrored Overlord|-|Mirrored
+Glacial Garden|-|-|bush|Glacial Archon|-|Glacial
+Feral Citadel|-|-|tower|Feral Warden|-|Feral
+Ancient Grove|-|-|tree|Ancient Tyrant|-|Ancient
+Wandering Expanse|-|-|cloud|Wandering Wraith|-|Wandering
+Whispering Dominion|-|-|orb|Whispering Colossus|-|Whispering
+Thundering Expanse|-|-|cloud|Thundering Devourer|-|Thundering
+Gossamer Dominion|-|-|orb|Gossamer Sentinel|-|Gossamer
+Iron Reach|-|-|rock|Iron Behemoth|-|Iron
+Velvet Frontier|-|-|dead|Velvet Marauder|-|Velvet
+Bone Wastes|-|-|spike|Bone Reaper|-|Bone
+Amber Labyrinth|-|-|gear|Amber Titan|-|Amber
+Jade Hollow|-|-|stalk|Jade Colossus|-|Jade
+Onyx Depths|-|-|coral|Onyx Devourer|-|Onyx
+Opal Caverns|-|-|mushroom|Opal Sentinel|-|Opal
+Garnet Spire|-|-|crystal|Garnet Behemoth|-|Garnet
+Cobalt Forge|-|-|flame|Cobalt Marauder|-|Cobalt
+Crimsonfall Sanctum|-|-|pillar|Crimsonfall Reaper|-|Crimsonfall
+Violet Garden|-|-|bush|Violet Titan|-|Violet
+Ivory Citadel|-|-|tower|Ivory Overlord|-|Ivory
+Ebon Grove|-|-|tree|Ebon Archon|-|Ebon
+Scarlet Citadel|-|-|tower|Scarlet Warden|-|Scarlet
+Azure Grove|-|-|tree|Azure Tyrant|-|Azure
+Saffron Expanse|-|-|cloud|Saffron Wraith|-|Saffron
+Cerulean Dominion|-|-|orb|Cerulean Reaper|-|Cerulean
+Vermilion Reach|-|-|rock|Vermilion Titan|-|Vermilion
+Indigo Frontier|-|-|dead|Indigo Overlord|-|Indigo
+Topaz Wastes|-|-|spike|Topaz Archon|-|Topaz
+Zircon Labyrinth|-|-|gear|Zircon Warden|-|Zircon
+Citrine Hollow|-|-|stalk|Citrine Tyrant|-|Citrine
+Peridot Depths|-|-|coral|Peridot Wraith|-|Peridot
+Beryl Caverns|-|-|mushroom|Beryl Colossus|-|Beryl
+Moonlit Spire|-|-|crystal|Moonlit Devourer|-|Moonlit
+Starlit Forge|-|-|flame|Starlit Sentinel|-|Starlit
+Sunlit Sanctum|-|-|pillar|Sunlit Behemoth|-|Sunlit
+Dawnlit Garden|-|-|bush|Dawnlit Marauder|-|Dawnlit
+Duskborn Sanctum|-|-|pillar|Duskborn Tyrant|-|Duskborn
+Nightborn Garden|-|-|bush|Nightborn Wraith|-|Nightborn
+Stormborn Citadel|-|-|tower|Stormborn Colossus|-|Stormborn
+Flameborn Grove|-|-|tree|Flameborn Devourer|-|Flameborn
+Frostborn Expanse|-|-|cloud|Frostborn Sentinel|-|Frostborn
+Wyrmbound Dominion|-|-|orb|Wyrmbound Behemoth|-|Wyrmbound
+Titanbound Reach|-|-|rock|Titanbound Marauder|-|Titanbound
+Skybound Frontier|-|-|dead|Skybound Reaper|-|Skybound
+Seabound Wastes|-|-|spike|Seabound Titan|-|Seabound
+Stonebound Labyrinth|-|-|gear|Stonebound Overlord|-|Stonebound
+Ironbound Hollow|-|-|stalk|Ironbound Archon|-|Ironbound
+Grimbound Depths|-|-|coral|Grimbound Warden|-|Grimbound
+Dreadful Caverns|-|-|mushroom|Dreadful Behemoth|-|Dreadful
+Boundless Spire|-|-|crystal|Boundless Marauder|-|Boundless
+Endless Forge|-|-|flame|Endless Reaper|-|Endless
+Timeless Spire|-|-|crystal|Timeless Titan|-|Timeless
+Ageless Forge|-|-|flame|Ageless Overlord|-|Ageless
+Nameless Sanctum|-|-|pillar|Nameless Archon|-|Nameless
+Faceless Garden|-|-|bush|Faceless Warden|-|Faceless
+Soulless Citadel|-|-|tower|Soulless Tyrant|-|Soulless
+Heartless Grove|-|-|tree|Heartless Wraith|-|Heartless
+Mindless Expanse|-|-|cloud|Mindless Colossus|-|Mindless
+Fearless Dominion|-|-|orb|Fearless Devourer|-|Fearless
+Peerless Reach|-|-|rock|Peerless Sentinel|-|Peerless
+Restless Frontier|-|-|dead|Restless Archon|-|Restless
+Sleepless Wastes|-|-|spike|Sleepless Warden|-|Sleepless
+Ceaseless Labyrinth|-|-|gear|Ceaseless Tyrant|-|Ceaseless
+Relentless Hollow|-|-|stalk|Relentless Wraith|-|Relentless
+Merciless Depths|-|-|coral|Merciless Colossus|-|Merciless
+Priceless Caverns|-|-|mushroom|Priceless Devourer|-|Priceless
+Shapeless Depths|-|-|coral|Shapeless Sentinel|-|Shapeless
+Cloudless Caverns|-|-|mushroom|Cloudless Behemoth|-|Cloudless
+Sunless Spire|-|-|crystal|Sunless Marauder|-|Sunless
+Moonless Forge|-|-|flame|Moonless Reaper|-|Moonless
+Starless Sanctum|-|-|pillar|Starless Titan|-|Starless
+Lightless Garden|-|-|bush|Lightless Overlord|-|Lightless
+Bottomless Citadel|-|-|tower|Bottomless Devourer|-|Bottomless
+Worldless Grove|-|-|tree|Worldless Sentinel|-|Worldless
+Lantern Expanse|-|-|cloud|Lantern Behemoth|-|Lantern
+The Egg Beyond Everything|fff8d8|ffffff|bigegg|The Last Egg|ffd84a|Beyond`.split('\n').forEach((l,j)=>{const a=l.trim().split('|'),h=(j*47)%360,col=(v,f)=>v==='-'?f:parseInt(v,16);BIOMES.push({n:a[0],g:col(a[1],hxc(h,.45,.4)),s:col(a[2],hxc(h+25,.5,.6)),d:a[3],gn:a[4],gc:col(a[5],hxc(h+180,.5,.4)),pre:a[6]})});
 const TPL=[['Fox|quad|bigtail glow','Cat|quad|bigtail longears glow','Rabbit|quad|longears squat glow','Sprite|bird|wings glow','Owl|bird|wings glow','Beetle|crab|beetle glow','Imp|bird|wings glow','Wolf|quad|fangs glow','Jelly|octo|glow','Eel|fish|shark glow'],
 ['Stag|quad|antlers neck glow','Hound|quad|spikes fangs glow','Raven|bird|wings big glow','Panther|quad|fangs bigtail glow','Phoenix|bird|wings glow longtail','Ray|fish|manta glow','Serpent|quad|dragon long glow','Unicorn|quad|horn mane glow','Lion|quad|mane big glow','Scorpion|crab|stinger glow'],
 ['Dragon|quad|dragon horn wings big glow','Titan|golem|crystals wings glow','Colossus|golem|crystals glow','Leviathan|fish|whale glow','Hydra|octo|big glow','Behemoth|quad|big spikes glow','Sphinx|quad|sphinx wings glow','Seraph|bird|wings big glow','Kraken|octo|big glow','Wyrm|quad|dragon horn big glow']];
-BIOMES.forEach((b,bi)=>{if(bi<50)return;const j=bi-50,bt=25+Math.floor(j/2);for(let k=0;k<3;k++){const L=TPL[k],t=L[(j*3+k*7+(j>>1))%10].split('|');SPT.push([bi,b.pre+' '+t[0],Math.min(49,bt+(k===2?1:0)),t[1],hxc(bi*37+k*53,.55,.5),hxc(bi*37+k*53+150,.6,.7),t[2]])}});
+BIOMES.forEach((b,bi)=>{if(bi<50)return;const j=bi-50,bt=25+Math.floor(j/2);for(let k=0;k<3;k++){const L=TPL[k],t=L[(j*3+k*7+(j>>1))%10].split('|');SPT.push([bi,b.pre+' '+t[0],Math.min(99,bt+(k===2?1:0)),t[1],hxc(bi*37+k*53,.55,.5),hxc(bi*37+k*53+150,.6,.7),t[2]])}});
 const SP=SPT.map((a,i)=>({id:i,biome:a[0],name:a[1],tier:a[2],kind:a[3],c1:a[4],c2:a[5],o:new Set(a[6].split(' '))}));
 const BSP=BIOMES.map(()=>[]);SP.forEach(s=>BSP[s.biome].push(s.id));SP.forEach(s=>{s.k=BSP[s.biome].indexOf(s.id);s.mult=1+.35*s.k});
 const WEAPONS=[{id:'fist',n:'Fists',r:3.5,stun:1.2,cd:.5,need:-1},{id:'bat',n:'Wooden Bat',r:5.5,stun:3,cd:.55,need:0},{id:'axe',n:'Battle Axe',r:7,stun:4,cd:.6,need:2},{id:'katana',n:'Katana',r:9,stun:5,cd:.35,need:5},{id:'hammer',n:'Thunder Hammer',r:11,stun:7,cd:.7,need:8},{id:'scythe',n:'Void Scythe',r:14,stun:9,cd:.4,need:11},
 {id:'spear',n:'Crystal Spear',r:16,stun:10,cd:.4,need:17,col:0x6ae8ff},{id:'trident',n:'Abyss Trident',r:18,stun:11,cd:.38,need:23,col:0x1a8aff},{id:'laser',n:'Laser Blade',r:20,stun:12,cd:.3,need:29,col:0xff2a6a},
 {id:'gauntlet',n:'Gravity Gauntlet',r:23,stun:14,cd:.45,need:35,col:0x8a4aff},{id:'starblade',n:'Star Blade',r:27,stun:16,cd:.3,need:41,col:0xfff0a0},{id:'omegacannon',n:'Omega Cannon',r:32,stun:19,cd:.5,need:46,col:0xff4a4a},{id:'infinity',n:'Infinity Edge',r:40,stun:24,cd:.25,need:49,col:0xffffff},
-{id:'megasword',n:'Super Long Sword',r:120,stun:30,cd:.4,need:-2,cost:2e25,col:0xbff4ff,note:'Stuns guardians in biomes 1-50. In biomes 51+ it knocks them back instead'},
-{id:'omnisword',n:'Omniversal Annihilator',r:900,stun:30,cd:.2,need:-2,cost:1e66,col:0xff44ff,note:'Works everywhere — stuns every guardian for 30 seconds'}];
-const isSpin=id=>id==='megasword'||id==='omnisword';
+{id:'megasword',n:'Super Long Sword',r:120,stun:30,cd:.4,need:-2,cost:2e25,col:0xbff4ff,kb:50,kbf:30,note:'Stuns guardians in biomes 1-50. In biomes 51+ it knocks them back instead'},
+{id:'omnisword',n:'Omniversal Annihilator',r:900,stun:30,cd:.2,need:-2,cost:1e66,col:0xff44ff,kb:100,kbf:70,note:'Stuns guardians in biomes 1-100. In biomes 101+ it blasts them back instead'},
+{id:'eggpocalypse',n:'Eggpocalypse Blade',r:3000,stun:60,cd:.1,need:-2,cost:1e150,col:0xffe84a,kb:150,kbf:130,note:'Stuns guardians in biomes 1-150. In biomes 151+ even this blade can only launch them away'}];
+const isSpin=id=>id==='megasword'||id==='omnisword'||id==='eggpocalypse';
 const TRAILS=[{id:'none',n:'No Trail',cost:0},{id:'spark',n:'Sparkle',cost:300},{id:'fire',n:'Flame',cost:5000},{id:'ice',n:'Frost',cost:60000},{id:'slime',n:'Slime',cost:8e5},{id:'stars',n:'Stardust',cost:1.5e7},{id:'rainbow',n:'Rainbow',cost:4e8},{id:'void',n:'Void Rift',cost:1e10}];
-const UPG={spd:{n:'Speed Boost',d:'+1.3 run speed',max:1000,f:L=>40*Math.pow(1.12,Math.min(L,150))*Math.pow(1.045,Math.max(0,L-150))},
+const UPG={spd:{n:'Speed Boost',d:'+1.3 run speed',max:3000,f:L=>40*Math.pow(1.12,Math.min(L,150))*Math.pow(1.045,Math.max(0,L-150))},
 luck:{n:'Egg Luck',d:'Rarer species, more mutations & Huge eggs',base:3000,g:2.1,max:30},spawns:{n:'Egg Nests',d:'+1 wild egg in every biome',base:8000,g:2.5,max:10},magnet:{n:'Egg Magnet',d:'Bigger egg pickup range',base:4000,g:1.9,max:20},
 bag:{n:'Egg Bag',d:'+1 egg carried at once (max 10 eggs)',f:L=>20000*Math.pow(6,L),max:9},slots:{n:'Pen Slots',d:'+1 pet slot (max 50)',f:L=>400*Math.pow(2.2,Math.min(L,11))*Math.pow(4,Math.max(0,L-11)),max:46},hatch:{n:'Hatch Speed',d:'-8% hatch time',base:1500,g:2.1,max:30},carry:{n:'Carry Strength',d:'Less slowdown while carrying eggs',base:2000,g:2.6,max:20},boost:{n:'Pet Treats',d:'+15% cash from all pets',f:L=>5000*Math.pow(2.6,L),max:40}};
 const TN=['Basic','Turbo','Quantum','Plasma','Cosmic','Stellar','Galactic','Infinity','Nebula','Pulsar','Quasar','Singularity','Chrono','Dream','Mirror','Solar','Divine','Genesis','Void','Omega','Paradox','Eternal','Absolute','Origin',
-'Titan','Dragon','Phoenix','Kraken','Leviathan','Behemoth','Angelic','Demonic','Seraph','Archon','Mythril','Obsidian','Emerald','Ruby','Sapphire','Diamond','Lunar','Eclipse','Nova','Supernova','Hypernova','Antimatter','Dark Matter','Quantum Foam','Temporal','Hyperspace','Warp','Tachyon','Neutrino','Gluon','Graviton','Photon','Aether','Zephyr','Zenith','Apex','Pinnacle','Paragon','Sovereign','Monarch','Imperial','Eonic','Arcane','Mystic','Exalted','Hallowed','Sacred','Ascendant','Boundless','Limitless','Immortal','Omniscient','Omnipotent','Multiverse','Omniverse','Ultimate'],TR0=[[1,0],[4,3000],[20,250000],[100,2e7],[500,1.5e9],[2500,1e11],[12000,8e12],[60000,6e14]];
+'Titan','Dragon','Phoenix','Kraken','Leviathan','Behemoth','Angelic','Demonic','Seraph','Archon','Mythril','Obsidian','Emerald','Ruby','Sapphire','Diamond','Lunar','Eclipse','Nova','Supernova','Hypernova','Antimatter','Dark Matter','Quantum Foam','Temporal','Hyperspace','Warp','Tachyon','Neutrino','Gluon','Graviton','Photon','Aether','Zephyr','Zenith','Apex','Pinnacle','Paragon','Sovereign','Monarch','Imperial','Eonic','Arcane','Mystic','Exalted','Hallowed','Sacred','Ascendant','Boundless','Limitless','Immortal','Omniscient','Omnipotent','Multiverse','Omniverse','Ultimate','Ironclad','Warpdrive','Hyperloop','Maglev','Rocket','Jet','Afterburner','Overdrive','Ludicrous','Redline','Thunderstrike','Stormcaller','Skyrunner','Windwalker','Cloudstrider','Starrunner','Moonwalker','Sunchaser','Comet','Meteor','Asteroid','Planetary','Orbital','Stratos','Mesosphere','Exosphere','Ionosphere','Aurora','Borealis','Equinox','Solstice','Zodiac','Constellation','Pleiades','Orion','Andromeda','Milky Way','Local Group','Supercluster','Cosmic Web','Void Walker','Dark Energy','Big Bang','Inflation','Heat Death','Entropy','Event Horizon','Wormhole','Stargate','Portal','Rift','Dimensional','Parallel','Alternate','Mirror Realm','Shadow Realm','Spirit Realm','Astral Plane','Ethereal Plane','Elemental Plane','Fey Wild','Nine Hells','Heavenly','Celestial Gate','Pearly Gate','Olympian','Valhallan','Asgardian','Elysian','Avalon','Atlantean','Lemurian','Hyperborean','Titanforged','Dwarven','Elven','Draconic','Giantkind','Godforged','Runic','Sigil','Glyph','Cipher','Enigma','Riddle','Oracle','Prophet','Seer','Sage','Mastermind','Prodigy','Virtuoso','Maestro','Grandmaster','Champion','Conqueror','Warlord','Emperor','Overlord','Dominator','Annihilator','Obliterator','Devastator','Cataclysm','Armageddon','Ragnarok','Apocalypse','Doomsday','Judgment','Reckoning','Finality','Terminus','Zero Point','Singularity Prime','Omega Prime','Alpha and Omega','Eggsplosion','Hellfire','Heavensent','The Final'],TR0=[[1,0],[4,3000],[20,250000],[100,2e7],[500,1.5e9],[2500,1e11],[12000,8e12],[60000,6e14]];
 const TREAD=TN.map((n,i)=>({n:n+' Treadmill',rate:i<8?TR0[i][0]:Math.round(60000*Math.pow(4.2,i-7)),cost:i<8?TR0[i][1]:6e14*Math.pow(5.8,i-7)}));
 const RIVALS=['xX_Speedy_Xx','EggHunter99','NoobSlayer','PixelPanda','TurboTina','Zorp','DragonDad','Sir Omelette'];
 const EGGCOLS=[0xe8504a,0x4a8ae8,0x4ac85a,0xe8d04a];
-const NIGHT=210,EGGS_PER=5,BSTEP=80,EGG_RANGE=300,MAXTRAIN=5000;
+const NIGHT=210,EGGS_PER=5,BSTEP=80,EGG_RANGE=300,MAXTRAIN=15000;
 const hintFor=i=>TIER_HINT[i]||`${Math.min(26,14+i-9)} spikes + ${i>=18?4:i>=12?3:2} rings + ${i>=15?8:4} orbs${i>=21?' + glowing shell':''}`;
 const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc','Ud','Dd','Td','Qad','Qid','Sxd','Spd','Ocd','Nod','Vg','Uvg','Dvg','Tvg','Qavg','Qivg','Sxvg','Spvg','Ocvg','Novg','Tg'];
 function fmt(n){if(!isFinite(n))return'∞';if(n<1000)return n%1===0?''+n:n.toFixed(1);const i=Math.floor(Math.log10(n)/3);if(i>=SUF.length)return n.toExponential(2).replace('+','');return(n/Math.pow(10,3*i)).toFixed(2)+SUF[i]}
@@ -600,6 +701,7 @@ function weaponMesh(id){const g=new THREE.Group(),w=cm(0x8a5a2a),st=cm(0xc8d0d8)
  else if(id==='hammer'){M(GY,w,.08,2.2,.08,0,1.1,0,g);M(GB,cm(0x7a7a88),1,.8,.8,0,2.2,0,g);M(GB,em(0x4aa8ff,.8),1.05,.2,.85,0,2.2,0,g)}
  else if(id==='scythe'){M(GY,cm(0x4a2a6a),.07,2.6,.07,0,1.3,0,g);const b=M(GB,em(0xa84aff,.9),1.4,.14,.08,.6,2.6,0,g);b.rotation.z=.35}
  else if(id==='omnisword'){M(GY,cm(0x222233),.14,.9,.14,0,.45,0,g);M(GB,em(0xffd84a,1),2.2,.25,.5,0,1,0,g);M(GB,em(0xff44ff,1),.5,26,.14,0,14,0,g);M(GB,em(0xffffff,.9),.18,26,.2,0,14,0,g)}
+ else if(id==='eggpocalypse'){M(GY,cm(0x1a1208),.16,1,.16,0,.5,0,g);M(GB,em(0xffffff,1),3,.3,.6,0,1.1,0,g);M(GB,em(0xffe84a,1),.7,34,.18,0,18,0,g);M(GB,em(0xffffff,.95),.24,34,.26,0,18,0,g);M(GS,em(0xff8a1a,1),1.1,1.4,1.1,0,36,0,g)}
  else if(id==='megasword'){M(GY,cm(0x333344),.12,.8,.12,0,.4,0,g);M(GB,em(0xffd84a,.8),1.6,.2,.4,0,.9,0,g);M(GB,em(0xbff4ff,.9),.35,16,.1,0,9,0,g)}
  else{const w2=WEAPONS.find(x=>x.id===id),cc=w2&&w2.col||0xffffff;M(GY,cm(0x333344),.08,.7,.08,0,.35,0,g);M(GB,em(cc,.9),.14,2.2,.14,0,1.8,0,g);M(GB,em(cc,.6),.9,.1,.2,0,.8,0,g)}
  return g}
@@ -679,11 +781,11 @@ function updParts(dt){for(const p of parts){if(p.l<=0)continue;p.l-=dt;if(p.l<=0
 /* ================= GUARDIANS ================= */
 const guards=[];
 function buildGuards(){BIOMES.forEach((b,bi)=>{const n=bi<5?2:3;for(let k=0;k<n;k++){
- const sc=1.1+bi*.05,mesh=buildCreature({kind:'quad',c1:b.gc,c2:0xff3a2a,o:new Set(['big','horn','spikes','tusks'])},true);mesh.scale.setScalar(sc);
+ const sc=1.1+Math.min(bi,99)*.05+Math.max(0,bi-99)*.02,mesh=buildCreature({kind:'quad',c1:b.gc,c2:0xff3a2a,o:new Set(['big','horn','spikes','tusks'])},true);mesh.scale.setScalar(sc);
  const a=k/n*Math.PI*2,hx=Math.cos(a)*14,hz=nestZ(bi)+Math.sin(a)*14;mesh.position.set(hx,0,hz);scene.add(mesh);
  const lb=(b._lb||(b._lb=label('⚠ '+b.gn,'#ff6a6a','',.8))).clone();lb.position.y=5.5;mesh.add(lb);
  const stars=new THREE.Group();stars.position.y=5;stars.visible=false;for(let i=0;i<3;i++){const a2=i*2.1;M(GS,em(0xffe040,1),.25,.25,.25,Math.cos(a2)*.9,0,Math.sin(a2)*.9,stars)}mesh.add(stars);
- guards.push({b:bi,k,mesh,stars,sc,home:new THREE.Vector3(hx,0,hz),cz:nestZ(bi),state:'patrol',stun:0,cool:0,tx:hx,tz:hz,speed:11+Math.min(bi,49)*3+Math.max(0,bi-49)*1.2,wt:Math.random()*3})}})}
+ guards.push({b:bi,k,mesh,stars,sc,home:new THREE.Vector3(hx,0,hz),cz:nestZ(bi),state:'patrol',stun:0,cool:0,tx:hx,tz:hz,speed:11+Math.min(bi,49)*3+Math.min(50,Math.max(0,bi-49))*1.2+Math.max(0,bi-99)*.35,wt:Math.random()*3})}})}
 
 /* ================= UI HELPERS ================= */
 function toast(t,ms){const d=document.createElement('div');d.className='toast';d.innerHTML=t;const c=$('toasts');c.appendChild(d);while(c.children.length>4)c.removeChild(c.firstChild);setTimeout(()=>d.remove(),ms||3200)}
@@ -713,9 +815,10 @@ function hatch(i){const s=S.slots[i];s.hatched=true;s.prog=s.total;S.idx[s.sp]=1
 function checkWeapons(){for(const w of WEAPONS){if(w.need<0||S.weapons.includes(w.id))continue;if(BSP[w.need].every(id=>S.idx[id])){S.weapons.push(w.id);toast(`🗡️ <b>${w.n}</b> unlocked — ${BIOMES[w.need].n} index complete!`,5000);beep(880,.3,'sawtooth',.05,1.5)}}}
 function caught(g){const lost=P.carry.length>0;if(lost)dropEgg();P.stun=1.4;const dx=P.pos.x-g.mesh.position.x,dz=P.pos.z-g.mesh.position.z,l=Math.hypot(dx,dz)||1;P.pos.x+=dx/l*12;P.pos.z+=dz/l*12;P.vx=P.vz=0;g.cool=3;g.state='return';P.shake=.6;
  toast(lost?'💥 Caught by the guardian! You dropped your eggs!':'💥 Caught by the guardian!');beep(120,.3,'sawtooth',.08,.5);emit(P.pos.x,2,P.pos.z,0xff4040,16,8,.6,1,4,3)}
-function swing(){if(P.cd>0||P.stun>0||P.tread>=0)return;const w=WEAPONS.find(x=>x.id===S.weapon)||WEAPONS[0];P.cd=w.cd;P.swMax=isSpin(w.id)?.45:.3;P.swing=P.swMax;if(isSpin(w.id))for(let a=0;a<28;a++){const an=a/28*6.283;for(const rr of(w.id==='omnisword'?[10,25,45,70]:[6,12,20]))emit(P.pos.x+Math.cos(an)*rr,2.5,P.pos.z+Math.sin(an)*rr,0xbff4ff,1,2,.45,1.3,0,0)}beep(300,.12,'sawtooth',.04,.6);let hit=0,immune=0;
- for(const g of guards){if(S.g2on&&g.k>=2)continue;const d=Math.hypot(g.mesh.position.x-P.pos.x,g.mesh.position.z-P.pos.z);if(d<w.r+g.sc){const kb=w.id==='megasword'&&g.b>=50;if(!kb){g.stun=w.stun;g.state='return';g.cool=w.stun+1}hit++;const dx=g.mesh.position.x-P.pos.x,dz=g.mesh.position.z-P.pos.z,l=Math.hypot(dx,dz)||1,kd=kb?30:5;g.mesh.position.x+=dx/l*kd;g.mesh.position.z+=dz/l*kd;emit(g.mesh.position.x,3,g.mesh.position.z,0xffe040,14,8,.5,1,3,3)}}
- emit(P.pos.x+Math.sin(P.yaw)*3,2.5,P.pos.z+Math.cos(P.yaw)*3,0xffffff,6,3,.3,.8,0,0);if(hit){beep(180,.15,'square',.07,.5);P.shake=.25}}
+function swing(){if(P.cd>0||P.stun>0||P.tread>=0)return;const w=WEAPONS.find(x=>x.id===S.weapon)||WEAPONS[0];P.cd=w.cd;P.swMax=isSpin(w.id)?.45:.3;P.swing=P.swMax;if(isSpin(w.id))for(let a=0;a<28;a++){const an=a/28*6.283;for(const rr of(w.id==='eggpocalypse'?[20,60,130,250,400]:w.id==='omnisword'?[10,25,45,70]:[6,12,20]))emit(P.pos.x+Math.cos(an)*rr,2.5,P.pos.z+Math.sin(an)*rr,0xbff4ff,1,2,.45,1.3,0,0)}beep(300,.12,'sawtooth',.04,.6);let hit=0,immune=0;
+ for(const g of guards){if(S.g2on&&g.k>=2)continue;const d=Math.hypot(g.mesh.position.x-P.pos.x,g.mesh.position.z-P.pos.z);if(d<w.r+g.sc){const kb=w.kb!=null&&g.b>=w.kb;if(!kb){g.stun=w.stun;g.state='return';g.cool=w.stun+1}hit++;const dx=g.mesh.position.x-P.pos.x,dz=g.mesh.position.z-P.pos.z,l=Math.hypot(dx,dz)||1,kd=kb?(w.kbf||30):5;g.mesh.position.x+=dx/l*kd;g.mesh.position.z+=dz/l*kd;emit(g.mesh.position.x,3,g.mesh.position.z,0xffe040,14,8,.5,1,3,3)}}
+ emit(P.pos.x+Math.sin(P.yaw)*3,2.5,P.pos.z+Math.cos(P.yaw)*3,0xffffff,6,3,.3,.8,0,0);let hp=0;if(ONLINE){for(const pid in remotes){const r=remotes[pid];if(!r||!r.ce)continue;const rx=r.pl.g.position.x,rz=r.pl.g.position.z;if(Math.hypot(rx-P.pos.x,rz-P.pos.z)<w.r+2){hp++;net('hit',{to:pid,x:+P.pos.x.toFixed(1),z:+P.pos.z.toFixed(1),r:w.r,n:NAME});emit(rx,3,rz,0xff5050,16,8,.5,1,3,3);toast('💥 You hit <b>'+cut(r.name||'a player',20)+'</b> — they dropped their egg!',2200)}}}
+ if(hit||hp){beep(180,.15,'square',.07,.5);P.shake=.25}}
 function rivalSteal(){const c=eggs.filter(e=>!e.carried&&Math.hypot(e.mesh.position.x-P.pos.x,e.mesh.position.z-P.pos.z)>35);if(!c.length)return;let tot=0;const ws=c.map(e=>{const w=Math.pow(SP[e.sp].tier+1,1.3);tot+=w;return w});let r=Math.random()*tot,i=0;while(i<c.length-1&&r>ws[i]){r-=ws[i];i++}
  const e=c[i];taken.add(e.id);emit(e.mesh.position.x,2,e.mesh.position.z,0xffffff,14,8,.7,1.2,3,3);scene.remove(e.mesh);eggs.splice(eggs.indexOf(e),1);
  if(SP[e.sp].tier>=3||e.mut!=null)toast(`🏃 <b>${RIVALS[(Math.random()*RIVALS.length)|0]}</b> stole a ${eggDesc(e)} in ${BIOMES[e.b].n}!`,3500)}
@@ -867,7 +970,7 @@ function renderMenu(){
    h+=`<div class="card"><div><b>${u.n}</b> Lv ${L}/${u.max}<small>${u.d}</small></div><div>${mx?'<b>MAX</b>':`<button class="btn sm" ${S.cash<cost?'disabled':''} onclick="buyUp('${k}')">$${fmt(cost)}</button> <button class="btn sm" onclick="buyUp('${k}',1)">Max</button>`}</div></div>`}
   h+=`<div class="card"><div><b>Fewer Monsters</b><small>Only 2 guardians per area (biomes 6+ normally have 3)</small></div><div>${S.g2own?`<button class="btn sm" onclick="toggleG2()">${S.g2on?'ON ✅ (tap to turn off)':'OFF (tap to turn on)'}</button>`:`<button class="btn sm" ${S.cash<1e23?'disabled':''} onclick="buyG2()">$${fmt(1e23)}</button>`}</div></div>`;h+='<h3>Treadmills (train speed)</h3>';TREAD.forEach((t,i)=>{h+=`<div class="card"><div><b>${t.n}</b><small>${t.rate} training XP/sec • at base, east of the pen</small></div><div>${S.treads[i]?'<b>Owned ✅</b>':`<button class="btn sm" ${S.cash<t.cost?'disabled':''} onclick="buyTread(${i})">$${fmt(t.cost)}</button>`}</div></div>`})}
  else if(tab==='trails'){h+='<h3>Trails (each tier +3% pet cash)</h3>';TRAILS.forEach((t,i)=>{const own=S.trails.includes(t.id);h+=`<div class="card"><div><b>${t.n}</b><small>+${i*3}% cash</small></div><div>${own?(S.trail===t.id?'<b>Equipped ✅</b>':`<button class="btn sm" onclick="equipTrail('${t.id}')">Equip</button>`):`<button class="btn sm" ${S.cash<t.cost?'disabled':''} onclick="buyTrail('${t.id}')">$${fmt(t.cost)}</button>`}</div></div>`})}
- else if(tab==='weapons'){h+='<h3>Weapons — complete a biome index to unlock</h3>';WEAPONS.forEach(w=>{const own=S.weapons.includes(w.id);h+=`<div class="card"><div><b>${w.n}</b><small>Range ${w.r} • Stun ${w.stun}s • Cooldown ${w.cd}s${w.note?' • ⚠ '+w.note:''}${own||w.need===-1?'':(w.need===-2?' • 💰 Costs $'+fmt(w.cost):' • 🔒 Complete '+BIOMES[w.need].n+' index')}</small></div><div>${own?(S.weapon===w.id?'<b>Equipped ✅</b>':`<button class="btn sm" onclick="equipW('${w.id}')">Equip</button>`):(w.need===-2?`<button class="btn sm" ${S.cash<w.cost?'disabled':''} onclick="buyW('${w.id}')">$${fmt(w.cost)}</button>`:'🔒')}</div></div>`})}
+ else if(tab==='weapons'){h+='<h3>Weapons — complete a biome index to unlock</h3>';WEAPONS.forEach(w=>{const own=S.weapons.includes(w.id);h+=`<div class="card"><div><b>${w.n}</b><small>Range ${w.r} • Stun ${w.stun}s${w.kb!=null?' (knockback instead in biomes '+(w.kb+1)+'+)':''} • Cooldown ${w.cd}s${w.note?' • ⚠ '+w.note:''}${own||w.need===-1?'':(w.need===-2?' • 💰 Costs $'+fmt(w.cost):' • 🔒 Complete '+BIOMES[w.need].n+' index')}</small></div><div>${own?(S.weapon===w.id?'<b>Equipped ✅</b>':`<button class="btn sm" onclick="equipW('${w.id}')">Equip</button>`):(w.need===-2?`<button class="btn sm" ${S.cash<w.cost?'disabled':''} onclick="buyW('${w.id}')">$${fmt(w.cost)}</button>`:'🔒')}</div></div>`})}
  else if(tab==='pets'){h+=`<h3>Your pets (sell value = 40× per-second income)</h3><div style="margin-bottom:8px"><button class="btn sm" onclick="sellBelow(2)">Sell all Common–Uncommon</button> <button class="btn sm" onclick="sellBelow(3)">Sell up to Rare</button></div>`;let n=0;
   S.slots.forEach((s,i)=>{if(!s||!s.hatched)return;n++;const sp=SP[s.sp],t=TIERS[sp.tier];h+=`<div class="card"><div><b style="color:${t.c}">${s.huge?'HUGE ':''}${s.mut!=null?MUTS[s.mut].n+' ':''}${sp.name}</b> <small>${t.n} • ${(s.w*10).toFixed(1)}kg • $${fmt(petCps(s)*cpsMult())}/s</small></div><button class="btn sm" onclick="sellPet(${i})">Sell $${fmt(petCps(s)*40)}</button></div>`});if(!n)h+='<div class="card">No pets yet — go steal an egg!</div>'}
  else if(tab==='index'){h+='<h3>Species Index — complete a biome to unlock its weapon</h3>';BIOMES.forEach((b,i)=>{const got=BSP[i].filter(id=>S.idx[id]).length,w=WEAPONS.find(x=>x.need===i);h+=`<div class="card col"><div><b>${i+1}. ${b.n}</b> ${got===BSP[i].length?'✅':''} (${got}/${BSP[i].length})${w?` <span style="color:#ffe27a">🗡️ ${w.n}</span>`:''}</div><div>${BSP[i].map(id=>S.idx[id]?`<span style="color:${TIERS[SP[id].tier].c};font-weight:800">${SP[id].name}</span> <small style="display:inline">(${TIERS[SP[id].tier].n})</small>`:'<span style="opacity:.5">???</span>').join(' • ')}</div></div>`})}
@@ -954,7 +1057,12 @@ function onMsg(p){if(!p||p.pid===MYID)return;
  else if(p.t==='take'&&typeof p.id==='string'){taken.add(p.id);removeEggById(p.id,true,cleanName(p.n))}
  else if(p.t==='ret'&&typeof p.id==='string'){handleRet(p.id)}
  else if(p.to===MYID&&['tinv','tinvok','tx','toff','tacc','tun','tchat'].includes(p.t)){tradeMsg(p)}
+ else if(p.t==='hit'&&p.to===MYID){gotHit(p)}
  else if(p.t==='pen'){updRemotePen(p)}}
+let lastHitT=-9;
+function gotHit(p){if(time-lastHitT<.25||!P.carry.length)return;const ax=+p.x,az=+p.z,rr=Math.min(3500,Math.max(0,+p.r||0));if(!isFinite(ax)||!isFinite(az))return;
+ const dd=Math.hypot(P.pos.x-ax,P.pos.z-az);if(dd>rr+15)return;lastHitT=time;const n=P.carry.length;dropEgg();P.stun=Math.max(P.stun,.8);const l=dd||1;P.pos.x+=(P.pos.x-ax)/l*10;P.pos.z+=(P.pos.z-az)/l*10;P.vx=P.vz=0;P.shake=.5;
+ toast('💥 <b>'+(cleanName(p.n)||'Someone')+'</b> hit you! You dropped your '+(n>1?'eggs':'egg')+'!');beep(120,.3,'sawtooth',.08,.5);emit(P.pos.x,2,P.pos.z,0xff4040,16,8,.6,1,4,3)}
 function updatePlayers(){if(!ONLINE)return;const st=chan?chan.presenceState():{};let names=Object.values(st).map(v=>cleanName(v[0]&&v[0].name)).filter(Boolean);if(!names.includes(NAME))names.unshift(NAME);
  const el=$('players');el.innerHTML=`<div style="font-weight:800;color:#7dd3ff;cursor:pointer;pointer-events:auto" onclick="navigator.clipboard&&navigator.clipboard.writeText('${ROOM}');toast('Room code copied!')">🌐 Room ${ROOM} (tap to copy)</div>`+names.map(n=>`<div><img src="https://github.com/${n}.png?size=40" width="16" height="16" style="border-radius:50%;vertical-align:middle" onerror="this.style.display='none'"> ${n}</div>`).join('');el.style.display='block'}
 function connect(room,name){return new Promise(res=>{try{if(typeof supabase==='undefined')throw 0;
