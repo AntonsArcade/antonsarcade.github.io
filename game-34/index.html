@@ -304,7 +304,7 @@ busT+=dt;bus.position.lerpVectors(BA,BB,Math.min(1,busT/BT));bus.visible=busT<BT
 else{pg.visible=true;pg.position.copy(P.pos);pg.scale.y=P.crouch?.75:1;pg.rotation.y=yaw}
 if(phase!='bus'&&phase!='over'){playerUpdate(dt);
 if(phase=='ground'){ads=mdR&&!P.build&&P.inv[P.sel]&&W[P.inv[P.sel].k];const it=P.inv[P.sel];
-if(P.reload>0){P.reload-=dt;if(P.reload<=0&&P.rli===it&&it){it.ammo=W[it.k].mag}}
+if(P.reload>0){P.reload-=dt;if(P.reload<=0){P.reload=0;if(P.rli===it&&it)it.ammo=W[it.k].mag}}
 if(P.build){const q=buildTarget();gh.visible=true;gh.geometry=G[P.bt];gh.position.set(q.cx,pose(P.bt,q.L),q.cz);gh.rotation.y=(q.rot%4)*PI/2;const bad=bmap.has(P.bt+q.cx+'|'+q.cz+'|'+q.L.toFixed(1)+'|'+(P.bt=='wall'||P.bt=='ramp'?((q.rot%4)+4)%4:0))||P[P.mat]<10;gh.material.color.setHex(bad?0xff4444:0x44ff88);
 if(md0&&P.cd<=0){placeBuild();P.cd=.16}}
 else if(md0&&P.cd<=0&&!P.reload){if(P.sel==0)swing();else if(it&&W[it.k]){if(W[it.k].auto||P.click)fire()}else if(it&&!P.use){P.use={t:CONS[it.k].t,it}}}
