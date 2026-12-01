@@ -210,7 +210,7 @@ const targets=()=>{if(tgf!==fr){tgf=fr;tgl=Bm.concat([tm,lm,rm],bots.filter(b=>!
 function cast(o,d,rng,ig){RC.set(o,d);RC.far=rng;let r=null;
 for(const h of RC.intersectObjects(targets(),true)){const ob=h.object;
 if(ob.isInstancedMesh){const i=h.instanceId;if(ob===rm?rocks[i].hp>0:trees[i].hp>0){r={t:h.distance,pt:h.point,k:ob===rm?'rock':'tree',i};break}continue}
-const u=ob.userData;if(u.bot){if(u.bot===ig||u.bot.dead)continue;r={t:h.distance,pt:h.point,k:'bot',e:u.bot,hd:!!u.head};break}
+const u=ob.userData;if(u.bot){if(u.bot===ig||u.bot.dead||(!ig&&u.bot.team))continue;r={t:h.distance,pt:h.point,k:'bot',e:u.bot,hd:!!u.head};break}
 if(u.b&&!u.b.gone){r={t:h.distance,pt:h.point,k:'build',b:u.b};break}}
 const lim=r?r.t:rng;for(let t=2;t<lim;t+=1.5){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(y<H(x,z)){r={t,pt:V(x,y,z),k:'ter'};break}}return r}
 function dmgE(e,a,src,hd,pt){if(e.dead)return;if(e.team&&src===P)return;if(e.isR){send('dmg',{to:e.id,a,by:P.name});if(pt)dnum(pt,a,'#fff');return}if(e.remote){send('bd',{id:e.id,a,by:P.name});if(pt)dnum(pt,a,'#fff');return}const s=Math.min(e.sh,a);e.sh-=s;e.hp-=a-s;
