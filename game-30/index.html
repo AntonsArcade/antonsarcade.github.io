@@ -14,7 +14,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Tr
 #night{width:240px;height:10px;background:rgba(0,0,0,.5);border-radius:6px;margin:5px auto 2px;overflow:hidden;border:2px solid rgba(255,255,255,.5)}
 #nightbar{height:100%;background:linear-gradient(90deg,#ffd45a,#ff8a3a);width:100%}
 #mini{right:10px;top:10px;border:3px solid rgba(255,255,255,.7);border-radius:10px;background:#0008}
-#special{left:50%;top:74px;transform:translateX(-50%);display:none;max-width:94vw;text-align:center;font-weight:800;font-size:14px;padding:5px 14px;border-radius:14px;background:linear-gradient(90deg,rgba(255,200,60,.85),rgba(255,120,220,.85));color:#2a1040;text-shadow:none;border:2px solid #fff}
+#special{left:50%;top:74px;transform:translateX(-50%);display:none;max-width:94vw;text-align:center;font-weight:800;font-size:14px;padding:5px 14px;border-radius:14px;background:linear-gradient(90deg,rgba(255,205,60,.92),rgba(150,70,255,.92));color:#1c0838;text-shadow:none;border:2px solid #fff}
 #toasts{position:fixed;top:118px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;z-index:5;width:92%}
 .toast{background:rgba(20,20,45,.88);border:2px solid rgba(255,255,255,.35);border-radius:12px;padding:6px 14px;font-weight:700;font-size:14px;text-align:center;max-width:560px;animation:fi .2s}
 @keyframes fi{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
@@ -55,10 +55,11 @@ h3{margin:6px 0;font-size:15px;color:#ffe27a}
 #grade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(70,130,255,.16),rgba(255,150,70,.14));mix-blend-mode:soft-light}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 58%,rgba(8,4,30,.5) 100%)}
 #speedfx{position:fixed;inset:0;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,0) 0 3deg,rgba(255,255,255,.2) 3deg 3.6deg,rgba(255,255,255,0) 3.6deg 9deg);-webkit-mask:radial-gradient(circle at center,transparent 38%,#000 92%);mask:radial-gradient(circle at center,transparent 38%,#000 92%)}
+#spflash{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:7;background:radial-gradient(circle,rgba(255,225,90,.9),rgba(130,50,255,.7))}
 #start p{max-width:560px;opacity:.92;font-size:15px;line-height:1.5}
 </style></head><body>
 <canvas id="c"></canvas>
-<div class="hud" id="special"></div><div id="grade"></div><div id="vig"></div><div id="speedfx"></div>
+<div class="hud" id="special"></div><div id="grade"></div><div id="vig"></div><div id="spflash"></div><div id="speedfx"></div>
 <div class="hud" id="cash">$0</div><div class="hud" id="cps"></div><div class="hud" id="spd"></div>
 <div class="hud" id="biome"><div id="biomeName">Base Camp</div><div id="night"><div id="nightbar"></div></div><div id="nightLbl" style="font-size:11px;opacity:.85"></div></div>
 <canvas id="mini" class="hud" width="150" height="150"></canvas>
@@ -405,8 +406,47 @@ const nestZ=b=>-(80+BSTEP*b);
 const SAVE_KEY='steal_an_egg_v1';
 function defState(){return{cash:0,spd:0,train:0,txp:0,upg:{slots:0,hatch:0,carry:0,boost:0,luck:0,spawns:0,magnet:0,bag:0},slots:[],idx:{},trails:['none'],trail:'none',weapons:['fist'],weapon:'fist',treads:[1,0,0],best:0,last:Date.now(),eggs:0,g2own:0,g2on:0,reb:0,skin:{tone:'t_peach',shirt:'s_blue',pants:'p_navy',hat:'h_none',face:'f_none',back:'b_none',aura:'a_none'},skOwn:[]}}
 function loadS(){try{const j=JSON.parse(localStorage.getItem(SAVE_KEY));if(j){const d=defState();return Object.assign(d,j,{upg:Object.assign(d.upg,j.upg||{}),skin:Object.assign(d.skin,j.skin||{}),skOwn:j.skOwn||[]})}}catch(e){}return defState()}
-let S=loadS();while(S.slots.length<MAXS)S.slots.push(null);while(S.treads.length<TREAD.length)S.treads.push(0);S.slots.forEach(x=>{if(x)delete x.lock});
+let S=loadS();S.st=S.st||{};S.ac=S.ac||{};S.dq=S.dq||{day:-1};while(S.slots.length<MAXS)S.slots.push(null);while(S.treads.length<TREAD.length)S.treads.push(0);S.slots.forEach(x=>{if(x)delete x.lock});
 function save(){S.last=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+
+/* ================= QUESTS & ACHIEVEMENTS ================= */
+const QP=[{k:'steal',n:'Steal eggs',g:[3,5,8]},{k:'dep',n:'Bring eggs safely home',g:[3,5,8]},{k:'hatch',n:'Hatch pets',g:[3,5,8]},{k:'mut',n:'Steal mutated eggs',g:[1,2,3]},{k:'huge',n:'Hatch a Huge pet',g:[1,1,2]}];
+const ACH=[{k:'steal',n:'Egg Thief',d:'Eggs stolen',t:[1,10,50,250,1000]},{k:'hatch',n:'Hatchery',d:'Pets hatched',t:[1,10,50,250,1000]},{k:'huge',n:'Giant Keeper',d:'Huge pets hatched',t:[1,5,25,100]},{k:'mut',n:'Mutation Hunter',d:'Mutated eggs stolen',t:[1,5,25,100]},{k:'spec',n:'Special Hunter',d:'Special eggs stolen',t:[1,3,10,25]},{k:'caught',n:'Butterfingers',d:'Times caught',t:[1,10,50,200]},{k:'reb',n:'Reborn',d:'Rebirths',t:[1,3,5,10],src:()=>S.reb}];
+const dayNo=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
+function dqInit(){const d=dayNo();if(S.dq.day===d&&S.dq.ids)return;const r=mulb(hashS('dq'+d)),ids=[];while(ids.length<3){const i=Math.floor(r()*QP.length);if(!ids.includes(i))ids.push(i)}S.dq={day:d,ids,g:ids.map(i=>QP[i].g[Math.floor(r()*3)]),p:[0,0,0],c:[0,0,0]}}
+const achVal=a=>a.src?a.src():(S.st[a.k]||0),qRew=()=>Math.max(5000,totalCps()*600),aRew=i=>Math.max(2e3*Math.pow(3,i),totalCps()*300*(i+1));
+function qEv(k){S.st[k]=(S.st[k]||0)+1;dqInit();
+ S.dq.ids.forEach((qi,i)=>{if(QP[qi].k===k&&S.dq.p[i]<S.dq.g[i]&&++S.dq.p[i]===S.dq.g[i]){toast('📅 Quest complete: <b>'+QP[qi].n+'</b>! Claim in Menu → Quests',4500);beep(880,.15,'triangle',.06,1.5)}});
+ ACH.forEach(a=>{if(a.k===k&&a.t.includes(S.st[k])){toast('🏆 Achievement: <b>'+a.n+'</b> ('+S.st[k]+')! Claim in Menu → Quests',4500);beep(990,.2,'triangle',.06,1.5)}})}
+function claimQ(i){dqInit();if(S.dq.c[i]||S.dq.p[i]<S.dq.g[i])return;S.dq.c[i]=1;const r=qRew();S.cash+=r;toast('💰 Quest reward: $'+fmt(r));beep(660,.15,'triangle',.06,1.6);save();renderMenu()}
+function claimA(k){const a=ACH.find(x=>x.k===k),lv=S.ac[k]||0;if(lv>=a.t.length||achVal(a)<a.t[lv])return;const r=aRew(lv);S.cash+=r;S.ac[k]=lv+1;toast('🏆 '+a.n+' reward: $'+fmt(r));beep(740,.2,'triangle',.06,1.6);save();renderMenu()}
+/* ================= SPECIAL GOLD-PURPLE EGG ================= */
+const SPA=new THREE.Color(0x8a6400),SPB=new THREE.Color(0x5a1aff),HA=new THREE.Color(0xffd23a),HB=new THREE.Color(0xa05aff);
+function buildSpecialEgg(){
+ const g=new THREE.Group(),U=g.userData,geo=new THREE.SphereGeometry(1,40,30),pos=geo.attributes.position,cols=[],A=new THREE.Color(0xffd23a),B=new THREE.Color(0x7a22ff),c=new THREE.Color();
+ for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);let t=(y+1)/2+.1*Math.sin(Math.atan2(z,x)*4+y*6);t=Math.min(1,Math.max(0,t));c.copy(B).lerp(A,t*t*(3-2*t));cols.push(c.r,c.g,c.b)}
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
+ const bm=new THREE.MeshPhongMaterial({vertexColors:true,shininess:150,specular:0xffffff,emissive:0x5a1aff,emissiveIntensity:.5});U.mats=[bm];
+ M(geo,bm,.95,1.5,.95,0,1.5,0,g);
+ const fm=(col,o)=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false});
+ U.halo=M(GS,fm(0xb070ff,.16),1.3,1.95,1.3,0,1.5,0,g);
+ const orb=U.orbit=new THREE.Group();g.add(orb);
+ [[0xffd23a,1.7,.5],[0xa04aff,2.0,-.7],[0xffe890,2.35,1.15]].forEach((r,i)=>{const o=M(GT,em(r[0],1),r[1],r[1],r[1],0,1.5,0,orb);o.rotation.x=r[2];o.rotation.y=i});
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2;M(GO,em(i%2?0xffd23a:0xa04aff,1),.24,.24,.24,Math.cos(a)*2.6,1.5+Math.sin(a*2)*.7,Math.sin(a)*2.6,orb)}
+ const fx=U.fx=new THREE.Group();g.add(fx);
+ M(GY,fm(0xffd23a,.22),.5,30,.5,0,17,0,fx);M(GY,fm(0x9a3aff,.2),.9,30,.9,0,17,0,fx);
+ [[2.6,0xffd23a],[3.5,0xa04aff]].forEach(r=>{const o=M(GT,em(r[1],1),r[0],r[0],r[0],0,.12,0,fx);o.rotation.x=Math.PI/2});
+ for(let i=0;i<12;i++){const a=i/12*Math.PI*2;M(GS,em(i%2?0xffd23a:0xa04aff,1),.16,.16,.16,Math.cos(a)*4.1,.2,Math.sin(a)*4.1,fx)}
+ return g}
+function updSpecial(dt){const t=(Math.sin(time*2.2)+1)/2;
+ for(const e of eggs){const U=e.mesh.userData;if(!U.fx||e.carried)continue;
+  const m=U.mats[0];m.emissive.copy(SPB).lerp(SPA,t);m.emissiveIntensity=.4+.25*Math.sin(time*3.3)**2;
+  U.fx.children[0].material.opacity=.16+.12*t;U.fx.children[1].material.opacity=.12+.1*(1-t);
+  U.halo.scale.set(1.3+.05*t,1.95+.07*t,1.3+.05*t);U.halo.material.color.copy(HB).lerp(HA,t);
+  const p=e.mesh.position;if(Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<170){const a=time*3+Math.random()*6.3,r=3+Math.random()*5;
+   emit(p.x+Math.cos(a)*r,Math.random()*16,p.z+Math.sin(a)*r,Math.random()<.5?0xffd23a:0xb060ff,1,2,1.6,2.2,0,4);
+   if(Math.random()<.3)emit(p.x,4,p.z,0xffffff,1,6,1,1.4,2,5)}}}
+function spFlash(){const f=$('spflash');f.style.transition='none';f.style.opacity=.85;void f.offsetWidth;f.style.transition='opacity 1.6s';f.style.opacity=0}
 const petCps=s=>TIERS[SP[s.sp].tier].base*SP[s.sp].mult*(s.mut!=null?MUTS[s.mut].m:1)*s.w;
 const trailIdx=()=>Math.max(0,TRAILS.findIndex(t=>t.id===S.trail));
 const cpsMult=()=>(1+.15*S.upg.boost)*(1+.03*trailIdx())*Math.pow(1.2,S.reb||0);
@@ -564,14 +604,14 @@ function rollEgg(b){const l=BSP[b],ws=l.length===2?[65,35]:[55,32,13];ws[0]*=Mat
  const huge=RND()<.05+.003*LK('luck');return{sp:l[i],mut:rollMut(b),huge,w:huge?2.2+RND()*.8:.8+RND()*.5,col:EGGCOLS[(RND()*4)|0]}}
 function spawnEgg(b,id,forced){
  const a=RND()*Math.PI*2,r=6+RND()*12,d=forced||rollEgg(b),tier=SP[d.sp].tier;
- const mesh=buildEgg(tier,d.col);applyMut(mesh,d.mut);const hs=d.huge?1.6:1;mesh.scale.setScalar(hs);
+ const spc=SP[d.sp].special,mesh=spc?buildSpecialEgg():buildEgg(tier,d.col);if(!spc)applyMut(mesh,d.mut);const hs=spc?3:d.huge?1.6:1;mesh.scale.setScalar(hs);
  mesh.position.set(Math.cos(a)*r,0,nestZ(b)+Math.sin(a)*r);scene.add(mesh);
- let beam=null;if(d.mut!=null){beam=new THREE.Mesh(GY,new THREE.MeshBasicMaterial({color:MUTS[d.mut].c,transparent:true,opacity:d.mut>=3?.3:.18,blending:THREE.AdditiveBlending,depthWrite:false}));beam.scale.set(.9,9,.9);beam.position.y=9;mesh.add(beam);mesh.userData.beam=beam}
+ let beam=null;if(spc)beam=mesh.userData.fx;else if(d.mut!=null){beam=new THREE.Mesh(GY,new THREE.MeshBasicMaterial({color:MUTS[d.mut].c,transparent:true,opacity:d.mut>=3?.3:.18,blending:THREE.AdditiveBlending,depthWrite:false}));beam.scale.set(.9,9,.9);beam.position.y=9;mesh.add(beam);mesh.userData.beam=beam}
  const nest=M(GT,cm(0x6a4a2a),1.7,1.7,1.7,0,.1,0,mesh);nest.rotation.x=Math.PI/2;nest.scale.z=3;
- eggs.push(Object.assign(d,{b,id,mesh,home:mesh.position.clone(),hs,r:d.huge?4.2:2.8,carried:false,beam,ph:Math.random()*6}))}
+ eggs.push(Object.assign(d,{b,id,mesh,home:mesh.position.clone(),hs,r:spc?7:d.huge?4.2:2.8,carried:false,beam,ph:Math.random()*6}))}
 const spCache={};
 function specialInfo(n){const k=ROOM+':'+n;if(spCache[k])return spCache[k];const r=mulb(hashS(ROOM+':sp:'+n)),b=200+Math.floor(r()*50),sp=SPECIAL[Math.floor(r()*SPECIAL.length)];return spCache[k]={id:n+'-'+b+'-S',b,sp}}
-function spawnSpecial(b,n){const inf=specialInfo(n);RND=mulb(hashS(ROOM+':spe:'+n));try{const huge=RND()<.15,d={sp:inf.sp,mut:rollMut(b),huge,w:huge?2.4+RND()*.6:1+RND()*.4,col:0xffe27a};spawnEgg(b,inf.id,d)}finally{RND=Math.random}
+function spawnSpecial(b,n){const inf=specialInfo(n);RND=mulb(hashS(ROOM+':spe:'+n));try{const huge=true,d={sp:inf.sp,mut:rollMut(b),huge,w:huge?2.4+RND()*.6:1+RND()*.4,col:0xffe27a};spawnEgg(b,inf.id,d)}finally{RND=Math.random}
  const e=eggs[eggs.length-1];if(!e||e.id!==inf.id)return;const bm=new THREE.Mesh(GY,new THREE.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}));bm.scale.set(1.4,70,1.4);bm.position.y=70;e.mesh.add(bm);
  const rg=M(GT,em(0xffe27a,1),2.8,2.8,2.8,0,2.4,0,e.mesh);rg.rotation.x=Math.PI/2;const rg2=M(GT,em(0xff9ae8,1),3.4,3.4,3.4,0,2.4,0,e.mesh);rg2.rotation.x=1.2}
 function ensureEggs(){const want=new Set(),cnt=EGGS_PER+LK('spawns');{const si=specialInfo(curNight);if(Math.abs(nestZ(si.b)-P.pos.z)<=EGG_RANGE)want.add(si.id)}
@@ -813,19 +853,19 @@ const freeSlot=()=>{for(let i=0;i<slotCount();i++)if(!S.slots[i])return i;return
 const inPen=p=>{const x=p.x-homePen.position.x,z=p.z-homePen.position.z;return x>-78&&x<-12&&z>5&&z<65};
 function segDist(ax,az,bx,bz,px,pz){const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz;let t=l>0?((px-ax)*dx+(pz-az)*dz)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(ax+dx*t-px,az+dz*t-pz)}
 function carrySlow(){const n=P.carry.length;if(!n)return 1;const mt=Math.max(...P.carry.map(e=>SP[e.sp].tier)),hg=P.carry.some(e=>e.huge);return Math.min(.97,Math.max(.4,.88-mt*.025-(hg?.08:0)+S.upg.carry*.025-(n-1)*.025))}
-function pickup(e){taken.add(e.id);if(ONLINE)net('take',{id:e.id,n:NAME});P.carry.push(e);e.carried=true;scene.remove(e.mesh);player.g.add(e.mesh);e.mesh.scale.setScalar(.5);e.mesh.rotation.set(0,0,0);if(e.beam)e.beam.visible=false;restack();
+function pickup(e){qEv('steal');if(e.mut!=null)qEv('mut');if(SP[e.sp].special)qEv('spec');taken.add(e.id);if(ONLINE)net('take',{id:e.id,n:NAME});P.carry.push(e);e.carried=true;scene.remove(e.mesh);player.g.add(e.mesh);e.mesh.scale.setScalar(.5);e.mesh.rotation.set(0,0,0);if(e.beam)e.beam.visible=false;restack();
  beep(520,.15,'triangle',.06,1.6);toast(`🥚 Grabbed a <b style="color:${TIERS[SP[e.sp].tier].c}">${eggDesc(e)}</b>! RUN!`);showCarry();emit(P.pos.x,2,P.pos.z,0xffffff,12,6,.6,1,4,3)}
 function dropEgg(){for(const e of P.carry){taken.delete(e.id);if(ONLINE)net('ret',{id:e.id});player.g.remove(e.mesh);e.mesh.scale.setScalar(e.hs);e.mesh.position.copy(e.home);e.mesh.rotation.set(0,0,0);if(e.beam)e.beam.visible=true;scene.add(e.mesh);e.carried=false}P.carry=[];showCarry()}
 function deposit(){let n=0;while(P.carry.length){const i=freeSlot();if(i<0)break;const e=P.carry.shift();player.g.remove(e.mesh);eggs.splice(eggs.indexOf(e),1);const sp=SP[e.sp];
- S.slots[i]={sp:e.sp,mut:e.mut,huge:e.huge,w:e.w,col:e.col,prog:0,total:(4+sp.tier*3)*Math.pow(.92,S.upg.hatch),hatched:false};S.eggs++;rebuildSlot(i);n++}
+ S.slots[i]={sp:e.sp,mut:e.mut,huge:e.huge,w:e.w,col:e.col,prog:0,total:(4+sp.tier*3)*Math.pow(.92,S.upg.hatch),hatched:false};S.eggs++;qEv('dep');rebuildSlot(i);n++}
  if(!n){toast('🐾 Pen is full! Sell a pet (Menu → Pets) or buy more slots.');P.noDep=3;return}
  restack();beep(440,.1,'triangle',.06,2);toast(`✅ ${n} egg${n>1?'s':''} safe in your pen! Hatching…`);if(P.carry.length){toast(`🐾 Pen full — still carrying ${P.carry.length} egg(s)`);P.noDep=3}showCarry();save()}
-function hatch(i){const s=S.slots[i];s.hatched=true;s.prog=s.total;S.idx[s.sp]=1;rebuildSlot(i);const sp=SP[s.sp],t=TIERS[sp.tier],[x,z]=slotPos(i).map((v,k)=>v+(k?homePen.position.z:homePen.position.x));
+function hatch(i){const s=S.slots[i];s.hatched=true;qEv('hatch');if(s.huge)qEv('huge');s.prog=s.total;S.idx[s.sp]=1;rebuildSlot(i);const sp=SP[s.sp],t=TIERS[sp.tier],[x,z]=slotPos(i).map((v,k)=>v+(k?homePen.position.z:homePen.position.x));
  for(let k=0;k<30;k++)emit(x,3,z,new THREE.Color().setHSL(Math.random(),1,.6),1,10,1.2,1.2,6,6);beep(660,.25,'triangle',.07,2);setTimeout(()=>beep(990,.3,'triangle',.07,1.5),150);
  popup(`<div style="opacity:.8">You hatched</div><div class="t" style="color:${t.c}">${s.huge?'HUGE ':''}${s.mut!=null?MUTS[s.mut].n+' ':''}${sp.name}!</div><div style="color:${t.c};font-weight:800">${t.n}${s.mut!=null?' • ×'+MUTS[s.mut].m+' mutation':''}</div><div style="margin-top:6px;color:#7dff8a;font-weight:800">+$${fmt(petCps(s)*cpsMult())}/sec</div>`);
  checkWeapons();save()}
 function checkWeapons(){for(const w of WEAPONS){if(w.need<0||S.weapons.includes(w.id))continue;if(BSP[w.need].every(id=>S.idx[id])){S.weapons.push(w.id);toast(`🗡️ <b>${w.n}</b> unlocked — ${BIOMES[w.need].n} index complete!`,5000);beep(880,.3,'sawtooth',.05,1.5)}}}
-function caught(g){const lost=P.carry.length>0;if(lost)dropEgg();P.stun=1.4;const dx=P.pos.x-g.mesh.position.x,dz=P.pos.z-g.mesh.position.z,l=Math.hypot(dx,dz)||1;P.pos.x+=dx/l*12;P.pos.z+=dz/l*12;P.vx=P.vz=0;g.cool=3;g.state='return';P.shake=.6;
+function caught(g){qEv('caught');const lost=P.carry.length>0;if(lost)dropEgg();P.stun=1.4;const dx=P.pos.x-g.mesh.position.x,dz=P.pos.z-g.mesh.position.z,l=Math.hypot(dx,dz)||1;P.pos.x+=dx/l*12;P.pos.z+=dz/l*12;P.vx=P.vz=0;g.cool=3;g.state='return';P.shake=.6;
  toast(lost?'💥 Caught by the guardian! You dropped your eggs!':'💥 Caught by the guardian!');beep(120,.3,'sawtooth',.08,.5);emit(P.pos.x,2,P.pos.z,0xff4040,16,8,.6,1,4,3)}
 function swing(){if(P.cd>0||P.stun>0||P.tread>=0)return;const w=WEAPONS.find(x=>x.id===S.weapon)||WEAPONS[0];P.cd=w.cd;P.swMax=isSpin(w.id)?.45:.3;P.swing=P.swMax;if(isSpin(w.id))for(let a=0;a<28;a++){const an=a/28*6.283;for(const rr of(w.id==='eggpocalypse'?[20,60,130,250,400]:w.id==='omnisword'?[10,25,45,70]:[6,12,20]))emit(P.pos.x+Math.cos(an)*rr,2.5,P.pos.z+Math.sin(an)*rr,0xbff4ff,1,2,.45,1.3,0,0)}beep(300,.12,'sawtooth',.04,.6);let hit=0,immune=0;
  for(const g of guards){if(S.g2on&&g.k>=2)continue;const d=Math.hypot(g.mesh.position.x-P.pos.x,g.mesh.position.z-P.pos.z);let rr=w.r,kb=w.kb!=null&&g.b>=w.kb,kd=kb?(w.kbf||30):5;
@@ -854,7 +894,7 @@ function specialHUD(){const el=$('special'),n=curNight,inf=specialInfo(n),nm=SP[
  if(P.carry.some(e=>e.id===inf.id))t=`🌟 You are carrying the special egg <b>${nm}</b>! Get it home!`;
  else if(taken.has(inf.id))t=`🌟 The special egg ${nm} has been taken! A new one appears at nightfall`;
  else t=`🌟 The special egg <b>${nm}</b> is in biome <b>${inf.b+1}: ${BIOMES[inf.b].n}</b>`;
- if(spAnn!==n){spAnn=n;toast(`🌟 A special egg <b>${nm}</b> has appeared in biome ${inf.b+1}: ${BIOMES[inf.b].n}!`,7000);beep(660,.2,'triangle',.06,2);setTimeout(()=>beep(990,.3,'triangle',.06,1.6),160)}
+ if(spAnn!==n){spAnn=n;spFlash();toast(`🌟 A special egg <b>${nm}</b> has appeared in biome ${inf.b+1}: ${BIOMES[inf.b].n}!`,7000);beep(660,.2,'triangle',.06,2);setTimeout(()=>beep(990,.3,'triangle',.06,1.6),160)}
  if(t!==spKey){spKey=t;el.innerHTML=t}el.style.display='block'}
 function tp(b){if(P.carry.length){toast("Can't teleport while carrying an egg!");return}if(b<0)goHome();else{P.pos.set(0,0,nestZ(b)+BSTEP/2-3);P.vx=P.vz=0;P.tread=-1;beep(500,.2,'sine',.05,2)}closeMenu()}
 function applyAway(){const el=Math.min((Date.now()-S.last)/1000,43200);if(el<8)return 0;let earn=0;const mult=cpsMult();
@@ -965,7 +1005,7 @@ function update(dt){
  const lf=nightT<25?.4+.6*(nightT/25):1;hemi.intensity=.95*lf;sun.intensity=.8*lf;
  // sky
  const tc=new THREE.Color(curBiome<0?0x8fd3ff:BIOMES[curBiome].s);skyCol.lerp(tc,Math.min(1,dt*2));const bg=skyCol.clone().multiplyScalar(.35+.65*lf);scene.fog.color.copy(bg);renderer.setClearColor(bg);
- gfx(dt,spd,lf,bg);specialHUD();$('eqBtn').style.display=(inPen(P.pos)&&$('menu').style.display!=='flex')?'block':'none';updMut(dt);updParts(dt);
+ gfx(dt,spd,lf,bg);specialHUD();$('eqBtn').style.display=(inPen(P.pos)&&$('menu').style.display!=='flex')?'block':'none';updMut(dt);updSpecial(dt);updParts(dt);
  if(ONLINE){updateRemotes(dt);animRPens(dt);penT-=dt;if(penT<=0){penT=3;penHB+=3;sendPen(penHB>=15);if(penHB>=15)penHB=0}netT-=dt;netIdle+=dt;if(netT<=0){netT=.15;const x=+P.pos.x.toFixed(1),z=+P.pos.z.toFixed(1),yw=+P.yaw.toFixed(2),ce=P.carry.length?P.carry.map(e=>e.id).join(','):null;if(x!==lastN.x||z!==lastN.z||yw!==lastN.yw||ce!==lastN.ce||netIdle>1){lastN={x,z,yw,ce};netIdle=0;net('pos',{n:NAME,x,z,yw,ce})}}}
  // camera
  const D=17+Math.min(8,spd*.08),tgt=new THREE.Vector3(P.pos.x,P.pos.y+3.6,P.pos.z);
@@ -990,7 +1030,7 @@ function hud(){
 
 /* ================= MENU ================= */
 let tab='shop';
-const TABS=[['shop','🛒 Shop'],['trails','✨ Trails'],['skin','🎨 Skins'],['weapons','🗡️ Weapons'],['pets','🐾 Pets'],['index','📖 Index'],['map','🗺️ Travel'],['guide','🥚 Egg Guide'],['trade','🤝 Trade'],['set','⚙️ Save']];
+const TABS=[['shop','🛒 Shop'],['trails','✨ Trails'],['skin','🎨 Skins'],['weapons','🗡️ Weapons'],['pets','🐾 Pets'],['index','📖 Index'],['map','🗺️ Travel'],['guide','🥚 Egg Guide'],['quests','🏆 Quests'],['trade','🤝 Trade'],['set','⚙️ Save']];
 function openMenu(t){if(t)tab=t;$('menu').style.display='flex';renderMenu()}
 function closeMenu(){$('menu').style.display='none';skSeen=false}
 let skCat='tone',skSeen=false,PVS=Object.assign({},S.skin),PV=null;
@@ -1018,6 +1058,11 @@ function renderMenu(){
    h+=`<div class="card" style="${PVS[it.slot]===it.id?'border-color:#ffe27a':''}"><div><b style="color:${R[1]}">${it.n}</b><small>${R[0]}${it.cost?' • $'+fmt(it.cost):' • Free'}</small></div><div><button class="btn sm" onclick="skTry('${it.id}')">👁 Try</button> ${worn?'<b>Worn ✅</b>':own?`<button class="btn sm" onclick="equipSk('${it.id}')">Equip</button>`:`<button class="btn sm" ${S.cash<it.cost?'disabled':''} onclick="skBuy('${it.id}')">Buy $${fmt(it.cost)}</button>`}</div></div>`});
   h+='</div></div>'}
  else if(tab==='trade'){h+=tradeHTML()}
+ else if(tab==='quests'){dqInit();const bar=(p,g)=>`<div style="height:7px;background:rgba(0,0,0,.4);border-radius:5px;margin-top:4px;overflow:hidden;width:100%"><div style="height:100%;width:${Math.min(100,p/g*100)}%;background:linear-gradient(90deg,#ffd23a,#a04aff)"></div></div>`;
+  h+='<h3>📅 Daily quests — new ones every day</h3>';
+  S.dq.ids.forEach((qi,i)=>{const q=QP[qi],p=S.dq.p[i],g=S.dq.g[i],dn=S.dq.c[i];h+=`<div class="card"><div style="flex:1">${q.n} <b>${g}</b><small>${Math.min(p,g)}/${g} • Reward $${fmt(qRew())}</small>${bar(p,g)}</div><button class="btn sm" ${p>=g&&!dn?'':'disabled'} onclick="claimQ(${i})">${dn?'Claimed ✅':'Claim'}</button></div>`});
+  h+='<h3>🏆 Achievements</h3>';
+  ACH.forEach(a=>{const lv=S.ac[a.k]||0,v=achVal(a),fin=lv>=a.t.length,g=fin?a.t[a.t.length-1]:a.t[lv];h+=`<div class="card"><div style="flex:1"><b>${a.n}</b> ${'⭐'.repeat(lv)}<small>${a.d}: ${Math.min(v,g)}/${g}${fin?'':' • Reward $'+fmt(aRew(lv))}</small>${bar(v,g)}</div><button class="btn sm" ${!fin&&v>=g?'':'disabled'} onclick="claimA('${a.k}')">${fin?'Maxed ✅':'Claim'}</button></div>`})}
  else if(tab==='set'){h+=`<h3>Save data</h3><div class="card"><div>Progress auto-saves in this browser.<small>Eggs stolen: ${S.eggs}</small></div></div><button class="btn sm" onclick="exportSave()">📤 Export save code</button> <button class="btn sm" onclick="importSave()">📥 Import save code</button> <button class="btn sm" style="background:#d42a3a;color:#fff" onclick="resetSave()">🗑 Reset</button>`}
  c.innerHTML=h;if(tab==='skin')mountPrev();c.scrollTop=sc}
 function skTry(id){const it=SKI[id];if(!it)return;PVS[it.slot]=id;renderMenu()}
