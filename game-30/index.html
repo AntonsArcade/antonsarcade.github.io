@@ -422,8 +422,8 @@ function claimQ(i){dqInit();if(S.dq.c[i]||S.dq.p[i]<S.dq.g[i])return;S.dq.c[i]=1
 function claimA(k){const a=ACH.find(x=>x.k===k),lv=S.ac[k]||0;if(lv>=a.t.length||achVal(a)<a.t[lv])return;const r=aRew(lv);S.cash+=r;S.ac[k]=lv+1;toast('🏆 '+a.n+' reward: $'+fmt(r));beep(740,.2,'triangle',.06,1.6);save();renderMenu()}
 /* ================= SPECIAL GOLD-PURPLE EGG ================= */
 const SPA=new THREE.Color(0x8a6400),SPB=new THREE.Color(0x5a1aff),HA=new THREE.Color(0xffd23a),HB=new THREE.Color(0xa05aff);
-function buildSpecialEgg(){
- const g=new THREE.Group(),U=g.userData,geo=new THREE.SphereGeometry(1,40,30),pos=geo.attributes.position,cols=[],A=new THREE.Color(0xffd23a),B=new THREE.Color(0x7a22ff),c=new THREE.Color();
+function buildSpecialEgg(pu){
+ const g=new THREE.Group(),U=g.userData,geo=new THREE.SphereGeometry(1,40,30),pos=geo.attributes.position,cols=[],A=new THREE.Color(pu?0xc58cff:0xffd23a),B=new THREE.Color(pu?0x5a14d8:0x7a22ff),c=new THREE.Color();
  for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);let t=(y+1)/2+.1*Math.sin(Math.atan2(z,x)*4+y*6);t=Math.min(1,Math.max(0,t));c.copy(B).lerp(A,t*t*(3-2*t));cols.push(c.r,c.g,c.b)}
  geo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
  const bm=new THREE.MeshPhongMaterial({vertexColors:true,shininess:150,specular:0xffffff,emissive:0x5a1aff,emissiveIntensity:.5});U.mats=[bm];
@@ -816,9 +816,9 @@ const slotPos=i=>[-74+(i%10)*6.6,11+((i/10)|0)*7];
 function buildPen(){for(let i=0;i<MAXS;i++){const[x,z]=slotPos(i);const pd=M(GY,new THREE.MeshPhongMaterial({color:0x8a5a2a}),3,.1,3,x,.08,z,homePen);pads.push(pd);const g=new THREE.Group();g.position.set(x,0,z);homePen.add(g);slotVis.push({g,egg:null,pet:null,bar:null,fg:null,tx:0,tz:0,wt:0})}setPads()}
 function setPads(){pads.forEach((p,i)=>{p.material.color.set(i<slotCount()?0xb8843a:0x3a2a1a)})}
 function rebuildSlot(i){const v=slotVis[i];while(v.g.children.length)v.g.remove(v.g.children[0]);v.egg=v.pet=v.bar=v.fg=null;const s=S.slots[i];if(!s)return;const sp=SP[s.sp];
- if(!s.hatched){const e=buildEgg(sp.tier,s.col||0xe8504a);applyMut(e,s.mut);e.scale.setScalar(s.huge?1.4:1);v.g.add(e);v.egg=e;
-  v.bar=new THREE.Sprite(new THREE.SpriteMaterial({color:0x000000,depthTest:false}));v.bar.scale.set(4,.5,1);v.bar.position.y=4.8;v.bar.renderOrder=9;v.g.add(v.bar);
-  v.fg=new THREE.Sprite(new THREE.SpriteMaterial({color:0x5aff7a,depthTest:false}));v.fg.scale.set(.1,.3,1);v.fg.position.y=4.8;v.fg.renderOrder=11;v.g.add(v.fg)}
+ if(!s.hatched){const spc=sp.special,e=spc?buildSpecialEgg(true):buildEgg(sp.tier,s.col||0xe8504a);if(spc){e.userData.fx.visible=false;e.userData.halo.material.color.set(0xa05aff)}else applyMut(e,s.mut);e.scale.setScalar(spc?1.9:s.huge?1.4:1);v.g.add(e);v.egg=e;
+  v.bar=new THREE.Sprite(new THREE.SpriteMaterial({color:0x000000,depthTest:false}));v.bar.scale.set(4,.5,1);v.bar.position.y=sp.special?7.4:4.8;v.bar.renderOrder=9;v.g.add(v.bar);
+  v.fg=new THREE.Sprite(new THREE.SpriteMaterial({color:0x5aff7a,depthTest:false}));v.fg.scale.set(.1,.3,1);v.fg.position.y=sp.special?7.4:4.8;v.fg.renderOrder=11;v.g.add(v.fg)}
  else{const pt=buildCreature(sp);applyMut(pt,s.mut);const sc=Math.min(2.2,.55+.045*sp.tier)*(s.huge?1.7:1);pt.scale.setScalar(sc);v.g.add(pt);v.pet=pt;
   const lb=label((s.huge?'HUGE ':'')+(s.mut!=null?MUTS[s.mut].n+' ':'')+sp.name,TIERS[sp.tier].c,'$'+fmt(petCps(s)*cpsMult())+'/s',.9);lb.position.y=4.2*sc+1.6;v.g.add(lb);v.tx=v.tz=0}}
 const refreshAll=()=>{for(let i=0;i<MAXS;i++)rebuildSlot(i)};
