@@ -2597,7 +2597,7 @@ setInterval(()=>{if(G.mode!=='play')return;const hud=$('obj');let h='';const o=s
   else if(o.t=='earn'&&P.life-ST.base>=o.amt)stAdv();
   else if(o.t=='wager'&&((SV.cr&&SV.cr.w)||0)-ST.base>=o.amt)stAdv();
   else if(o.t=='goto'&&!IN.on){const L=stLoc(o);if(L&&Math.hypot(L.x-ppos().x,L.z-ppos().z)<(o.at?90:14))stAdv()}
-  else if(o.t=='weapon'&&Object.keys(P.wep).length>ST.base)stAdv();
+  else if(o.t=='weapon'&&(Object.keys(P.wep).length>ST.base||Object.keys(P.wep).length>=Object.keys(WP).length))stAdv();
   else if(o.t=='own'&&Object.keys(P.own).some(id=>CT[id]&&cval(id)>=o.val))stAdv();
   const o2=stCur();if(o2){const L=stLoc(o2),p=ppos(),d=L?Math.hypot(L.x-p.x,L.z-p.z):0;if(L&&ST.pk!==L.n+Math.round(L.x)){ST.pk=L.n+Math.round(L.x);try{setPing(L.x,L.z)}catch(e){}}
    const evx=q=>{const rch=/^Reach/i.test(q.x);if(P.wl>0)return W.ph==='search'?' — HIDE! '+Math.min(99,Math.round(W.hide/Math.max(1,W.need)*100))+'%':' — ★'+P.wl+' · break line of sight';return rch&&!ST.flag?' — get '+q.n+' stars first':''};
