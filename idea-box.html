@@ -178,37 +178,6 @@
 }
 </style>
 </head>
-<script>
-// 1. Add more words to this list any time
-const BAD_WORDS = ['fuck', 'shit', 'bitch', 'asshole', 'bastard', 'dick', 'crap', 'damn', 'piss', 'slut', 'cunt', 'retard', 'loser', 'idiot', 'stupid', 'kill yourself', 'kys'];
-
-// 2. Turns "f u c k", "sh1t", "b!tch" and "fuuuck" into plain letters
-function cleanText(t) {
-  return t.toLowerCase()
-    .replace(/0/g, 'o').replace(/[1!|]/g, 'i').replace(/3/g, 'e')
-    .replace(/[4@]/g, 'a').replace(/[5$]/g, 's').replace(/7/g, 't')
-    .replace(/[^a-z\s]/g, '')
-    .replace(/(.)\1{2,}/g, '$1$1');
-}
-
-function hasBadWord(text) {
-  const spaced = cleanText(text);
-  const joined = spaced.replace(/\s/g, ''); // catches "f u c k"
-  return BAD_WORDS.some(w => spaced.includes(w) || joined.includes(w.replace(/\s/g, '')));
-}
-
-// 3. Change these two ids to match your page
-const form = document.getElementById('ideas-form');
-const input = document.getElementById('ideas-text');
-
-form.addEventListener('submit', function (e) {
-  if (hasBadWord(input.value)) {
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    alert('Please keep it clean. This is a gaming site for people of all ages.');
-  }
-}, true);
-</script>
 <body>
 
 <header>
@@ -420,6 +389,23 @@ async function loadIdeas() {
   }
 }
 
+// Word filter
+const BAD_WORDS = ['fuck', 'shit', 'bitch', 'asshole', 'bastard', 'dick', 'crap', 'damn', 'piss', 'slut', 'cunt', 'retard', 'loser', 'idiot', 'stupid', 'kill yourself', 'kys'];
+
+function cleanText(t) {
+  return t.toLowerCase()
+    .replace(/0/g, 'o').replace(/[1!|]/g, 'i').replace(/3/g, 'e')
+    .replace(/[4@]/g, 'a').replace(/[5$]/g, 's').replace(/7/g, 't')
+    .replace(/[^a-z\s]/g, '')
+    .replace(/(.)\1{2,}/g, '$1$1');
+}
+
+function hasBadWord(text) {
+  const spaced = cleanText(text);
+  const joined = spaced.replace(/\s/g, '');
+  return BAD_WORDS.some(w => spaced.includes(w) || joined.includes(w.replace(/\s/g, '')));
+}
+
 // Submit an idea
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -432,6 +418,11 @@ form.addEventListener("submit", async (e) => {
 
   if (idea.length < 3) {
     status.textContent = "Please write a little more.";
+    return;
+  }
+
+  if (hasBadWord(idea) || hasBadWord(name)) {
+    status.textContent = "Please keep it clean. This is a gaming site for people of all ages.";
     return;
   }
 
