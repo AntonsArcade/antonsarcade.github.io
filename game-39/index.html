@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Throttle Up</title>
-<meta name="claude:search" content="Throttle Up is a 3D flight simulator game. Pick from 16 real aircraft (Cessna, Spitfire, F-16, F-22, A320, 747, A380, Concorde, SR-71, B-2 and more), set the throttle, take off, fly and land, by day, sunset or night. Works with keyboard or touch.">
+<meta name="claude:search" content="Throttle Up is a 3D flight simulator game. Pick from 22 real aircraft (Cessna, Spitfire, F-16, F-22, A320neo, 777, 747, A380, Concorde, SR-71, B-2 and more), set the throttle, take off, fly and land, by day, sunset or night. Works with keyboard or touch.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <style>
@@ -86,7 +86,7 @@ select:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 <div id="gfx"></div>
 
 <main id="hangar">
-  <header><h1>Throttle Up</h1><p>16 real aircraft. Choose one, set the throttle and fly it.</p></header>
+  <header><h1>Throttle Up</h1><p>22 real aircraft. Choose one, set the throttle and fly it.</p></header>
   <div id="sheet">
     <div id="cats"></div>
     <div id="planes"></div>
@@ -146,17 +146,23 @@ function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;
    S wing area m2 · mass kg · thr/ab newtons · pw watts · vne structural limit, indicated m/s */
 const P_=(o)=>Object.assign({cl0:.18,cla:4.6,aStall:.28,mdd:.82,wave:.07,gMax:2.5,gMin:1,roll:.5,tau:.5,wp:1.6,wy:1.4,fbw:false,retract:true,ab:0,pw:0,rev:false,sink:5.5,tail:.2,flap:1,spool:.5,tv:0},o);
 const PLANES=[
-P_({id:'c172',name:'Cessna 172 Skyhawk',group:'Classics',kind:'Trainer · easiest to learn',empty:850,fuel:150,S:16.2,span:11,len:8.3,pw:119000,thr:2900,cd0:.031,k:.055,cl0:.3,cla:4.8,mdd:.6,vne:84,gMax:3.8,gMin:1.5,roll:1.1,tau:.2,wp:3.2,wy:2.4,spool:1.4,gearH:1.5,retract:false,tail:.24,cam:[17,3.6],eye:[0,.75,-.5],top:'302 km/h',eng:'1 piston, 160 hp',cruise:55,sound:'piston'}),
+P_({id:'c172',name:'Cessna 172 Skyhawk',group:'Light',kind:'Trainer · easiest to learn',empty:850,fuel:150,S:16.2,span:11,len:8.3,pw:119000,thr:2900,cd0:.031,k:.055,cl0:.3,cla:4.8,mdd:.6,vne:84,gMax:3.8,gMin:1.5,roll:1.1,tau:.2,wp:3.2,wy:2.4,spool:1.4,gearH:1.5,retract:false,tail:.24,cam:[17,3.6],eye:[0,.75,-.5],top:'302 km/h',eng:'1 piston, 160 hp',cruise:55,sound:'piston'}),
+P_({id:'pa24',name:'Piper PA-24 Comanche 250',group:'Light',kind:'Fast retractable single · slippery, mind the gear',empty:850,fuel:160,S:16.6,span:11,len:7.6,pw:186000,thr:3500,cd0:.0255,k:.058,cl0:.28,cla:4.8,aStall:.27,mdd:.6,vne:88,gMax:3.8,gMin:1.5,roll:1.1,tau:.2,wp:3.2,wy:2.4,spool:1.3,gearH:1.35,tail:.22,cam:[17,3.6],eye:[0,.62,-.3],top:'305 km/h',eng:'1 piston, 250 hp',cruise:72,sound:'piston'}),
+P_({id:'kodiak',name:'Quest Kodiak 100',group:'Light',kind:'Bush turboprop · short takeoffs, rough strips',empty:1830,fuel:760,S:23.2,span:13.7,len:10.4,pw:560000,thr:9500,cd0:.036,k:.052,cl0:.35,cla:5,aStall:.3,mdd:.6,wave:.1,vne:94,gMax:3.8,gMin:1.5,roll:1,tau:.28,wp:2.8,wy:2.2,spool:.9,flap:1.25,gearH:1.8,retract:false,tail:.24,sink:6,cam:[22,4.5],eye:[0,1,-.9],top:'305 km/h',eng:'1 turboprop, 750 shp',cruise:75,sound:'turboprop'}),
+P_({id:'tbm850',name:'Daher TBM 850',group:'Light',kind:'Fast turboprop · pressurised, retractable gear',empty:2100,fuel:600,S:18,span:12.8,len:10.8,pw:634000,thr:10500,cd0:.0225,k:.05,cl0:.25,cla:4.8,aStall:.27,mdd:.62,wave:.12,vne:135,gMax:3.8,gMin:1.5,roll:1.1,tau:.22,wp:3,wy:2.4,spool:.9,gearH:1.6,tail:.2,cam:[20,4],eye:[0,.85,-1],top:'593 km/h',eng:'1 turboprop, 850 shp',cruise:105,sound:'turboprop'}),
 P_({id:'spit',name:'Supermarine Spitfire',group:'Classics',kind:'1940s fighter · nimble, pulls on the rudder',empty:2900,fuel:300,S:22.5,span:11.2,len:9.5,pw:1100000,thr:14500,cd0:.022,k:.065,mdd:.78,vne:215,gMax:8,gMin:3,roll:1.9,tau:.2,wp:3.6,wy:2.6,spool:1,gearH:2.1,sink:5,tail:.22,cam:[19,4],eye:[0,.95,.1],top:'650 km/h',eng:'Merlin V12, 1,580 hp',cruise:120,sound:'piston'}),
 P_({id:'p51',name:'P-51 Mustang',group:'Classics',kind:'1940s fighter · fast and long-legged',empty:3650,fuel:550,S:21.8,span:11.3,len:9.8,pw:1150000,thr:15000,cd0:.0165,k:.062,mdd:.8,vne:225,gMax:8,gMin:3,roll:1.8,tau:.22,wp:3.5,wy:2.5,spool:1,gearH:2.1,sink:5,tail:.22,cam:[19,4],eye:[0,1,.1],top:'700 km/h',eng:'Packard V12, 1,490 hp',cruise:130,sound:'piston'}),
 P_({id:'f16',name:'F-16 Fighting Falcon',group:'Fighters',kind:'Fly-by-wire dogfighter',empty:9200,fuel:3000,S:27.9,span:10,len:15.1,thr:76000,ab:129000,cd0:.021,k:.12,cl0:.1,cla:4.2,aStall:.44,mdd:.9,wave:.026,vne:415,gMax:9,gMin:3,roll:4.2,tau:.16,wp:4.5,wy:3,fbw:true,spool:.9,gearH:2.15,sink:7,tail:.24,cam:[26,5.5],eye:[0,1.35,-3.7],top:'Mach 2.0',eng:'1 turbofan, 129 kN',cruise:220,sound:'jet'}),
 P_({id:'f18',name:'F/A-18C Hornet',group:'Fighters',kind:'Carrier jet · great at slow speed',empty:11200,fuel:4200,S:38,span:12.3,len:17.1,thr:98000,ab:158000,cd0:.024,k:.11,cl0:.12,cla:4,aStall:.55,mdd:.9,wave:.03,vne:390,gMax:7.5,gMin:3,roll:3.8,tau:.18,wp:4.2,wy:3,fbw:true,spool:.9,gearH:2.4,sink:8,tail:.24,cam:[29,6],eye:[0,1.55,-4.8],top:'Mach 1.8',eng:'2 turbofans, 79 kN each',cruise:210,sound:'jet'}),
-P_({id:'f22',name:'F-22 Raptor',group:'Fighters',kind:'Stealth · thrust vectoring, supercruise',empty:19700,fuel:7000,S:78,span:13.6,len:18.9,thr:230000,ab:312000,cd0:.019,k:.11,cl0:.1,cla:3.8,aStall:.6,mdd:.95,wave:.022,vne:430,gMax:9,gMin:3,roll:3.6,tau:.18,wp:4.5,wy:3,fbw:true,tv:1,spool:.9,gearH:2.5,sink:7,tail:.24,cam:[32,6.5],eye:[0,1.7,-5.6],top:'Mach 2.2',eng:'2 turbofans, 156 kN each',cruise:260,sound:'jet'}),
+P_({id:'f22',name:'F-22 Raptor',group:'Fighters',kind:'Stealth · thrust vectoring, supercruise',empty:19700,fuel:7000,S:78,span:13.6,len:18.9,thr:230000,ab:312000,cd0:.019,k:.11,cl0:.1,cla:3.8,aStall:.6,mdd:.95,wave:.035,vne:430,gMax:9,gMin:3,roll:3.6,tau:.18,wp:4.5,wy:3,fbw:true,tv:1,spool:.9,gearH:2.5,sink:7,tail:.24,cam:[32,6.5],eye:[0,1.7,-5.6],top:'Mach 2.2',eng:'2 turbofans, 156 kN each',cruise:260,sound:'jet'}),
 P_({id:'f35',name:'F-35A Lightning II',group:'Fighters',kind:'Stealth strike fighter',empty:13300,fuel:6000,S:42.7,span:10.7,len:15.7,thr:125000,ab:191000,cd0:.025,k:.12,cl0:.12,cla:3.9,aStall:.5,mdd:.9,wave:.032,vne:390,gMax:9,gMin:3,roll:3.2,tau:.2,wp:4,wy:2.8,fbw:true,spool:.85,gearH:2.4,sink:7,tail:.24,cam:[28,6],eye:[0,1.6,-4.4],top:'Mach 1.6',eng:'1 turbofan, 191 kN',cruise:220,sound:'jet'}),
 P_({id:'typhoon',name:'Eurofighter Typhoon',group:'Fighters',kind:'Delta-canard · climbs like a rocket',empty:11000,fuel:4000,S:51,span:11,len:16,thr:120000,ab:180000,cd0:.021,k:.13,cl0:.08,cla:3.3,aStall:.55,mdd:.92,wave:.026,vne:410,gMax:9,gMin:3,roll:3.8,tau:.16,wp:4.6,wy:3,fbw:true,spool:.9,gearH:2.3,sink:7,tail:.24,cam:[27,5.8],eye:[0,1.55,-4.4],top:'Mach 2.0',eng:'2 turbofans, 90 kN each',cruise:230,sound:'jet'}),
 P_({id:'a10',name:'A-10 Thunderbolt II',group:'Fighters',kind:'Attack jet · tough, slow, very stable',empty:11300,fuel:3800,S:47,span:17.5,len:16.3,thr:80000,cd0:.032,k:.058,cla:5,aStall:.32,mdd:.65,wave:.09,vne:232,gMax:7.3,gMin:3,roll:2,tau:.3,wp:3,wy:2,spool:.7,gearH:2.7,sink:7,cam:[31,7],eye:[0,1.7,-5.2],top:'706 km/h',eng:'2 turbofans, 40 kN each',cruise:150,sound:'jet'}),
+P_({id:'mig25',name:'MiG-25 Foxbat',group:'Fighters',kind:'Soviet interceptor · Mach 2.8, fast but stiff',empty:20000,fuel:14500,S:61.4,span:14,len:19.8,thr:147000,ab:200000,cd0:.02,k:.15,cl0:.05,cla:3.3,aStall:.5,mdd:.93,wave:.022,vne:300,gMax:4.5,gMin:2,roll:.9,tau:.3,wp:3.2,wy:2.5,spool:.8,gearH:2.5,sink:6,tail:.22,cam:[31,6.2],eye:[0,1.4,-5.6],top:'Mach 2.83',eng:'2 turbojets, 100 kN each',cruise:250,sound:'jet'}),
 P_({id:'c130',name:'C-130J Hercules',group:'Heavies',kind:'Four-turboprop cargo hauler',empty:36000,fuel:12000,S:162,span:40.4,len:29.8,pw:12800000,thr:210000,cd0:.03,k:.037,cl0:.3,cla:5,mdd:.6,wave:.1,vne:170,gMax:3,roll:.8,tau:.45,wp:1.8,wy:1.5,rev:true,flap:1.15,spool:.7,gearH:4.2,sink:5.5,tail:.18,cam:[68,15],eye:[0,1.9,-12.6],top:'670 km/h',eng:'4 turboprops, 4,600 hp each',cruise:140,sound:'turboprop'}),
 P_({id:'a320',name:'Airbus A320',group:'Heavies',kind:'Everyday airliner · fly-by-wire',empty:48000,fuel:12000,S:122.6,span:35.8,len:37.6,thr:240000,cd0:.021,k:.038,cl0:.22,cla:5,mdd:.8,wave:.09,vne:182,roll:.55,tau:.45,wp:1.8,wy:1.3,fbw:true,rev:true,flap:1.25,spool:.4,gearH:3.9,tail:.19,cam:[68,15],eye:[0,1,-16.2],top:'Mach 0.82',eng:'2 turbofans, 120 kN each',cruise:150,sound:'fan'}),
+P_({id:'b777',name:'Boeing 777-300ER',group:'Heavies',kind:'Long-range twinjet · giant engines, fly-by-wire',empty:168000,fuel:100000,S:436.8,span:64.8,len:73.9,thr:1026000,cd0:.0195,k:.042,cl0:.22,cla:5,mdd:.84,wave:.08,vne:170,roll:.4,tau:.8,wp:1.2,wy:1,fbw:true,rev:true,flap:1.3,spool:.33,gearH:5.4,tail:.17,cam:[105,22],eye:[0,2.6,-32],top:'Mach 0.89',eng:'2 turbofans, 513 kN each',cruise:165,sound:'fan'}),
+P_({id:'a320neo',name:'Airbus A320neo',group:'Heavies',kind:'Modern single-aisle · sharklets, efficient engines',empty:44500,fuel:16000,S:122.6,span:35.8,len:37.6,thr:240000,cd0:.0195,k:.034,cl0:.22,cla:5,mdd:.8,wave:.09,vne:180,roll:.55,tau:.45,wp:1.8,wy:1.3,fbw:true,rev:true,flap:1.25,spool:.4,gearH:3.9,tail:.19,cam:[68,15],eye:[0,1,-16.2],top:'Mach 0.82',eng:'2 turbofans, 120 kN each',cruise:150,sound:'fan'}),
 P_({id:'b747',name:'Boeing 747-400',group:'Heavies',kind:'The jumbo jet',empty:195000,fuel:90000,S:541,span:64.4,len:70.7,thr:1128000,cd0:.019,k:.045,cl0:.22,cla:4.8,mdd:.86,wave:.08,vne:190,roll:.42,tau:.8,wp:1.2,wy:1,rev:true,flap:1.35,spool:.35,gearH:7,tail:.19,cam:[120,27],eye:[0,5,-26.5],top:'Mach 0.92',eng:'4 turbofans, 282 kN each',cruise:170,sound:'fan'}),
 P_({id:'a380',name:'Airbus A380',group:'Heavies',kind:'Biggest passenger plane ever',empty:330000,fuel:140000,S:845,span:79.8,len:72.7,thr:1244000,cd0:.02,k:.047,cl0:.22,cla:5,mdd:.85,wave:.08,vne:180,roll:.36,tau:.9,wp:1.1,wy:.9,fbw:true,rev:true,flap:1.35,spool:.33,gearH:7,tail:.19,cam:[130,29],eye:[0,2.6,-33],top:'Mach 0.89',eng:'4 turbofans, 311 kN each',cruise:170,sound:'fan'}),
 P_({id:'concorde',name:'Concorde',group:'Special',kind:'Supersonic airliner · lands nose high',empty:84000,fuel:60000,S:358,span:25.6,len:61.7,thr:560000,ab:676000,cd0:.0125,k:.2,cl0:.05,cla:2.9,aStall:.52,mdd:.95,wave:.012,vne:272,roll:.8,tau:.4,wp:1.6,wy:1.2,flap:.35,rev:true,spool:.45,gearH:5.4,sink:5.5,tail:.25,cam:[105,22],eye:[0,1.3,-27],top:'Mach 2.04',eng:'4 turbojets with reheat',cruise:230,sound:'jet'}),
@@ -421,6 +427,72 @@ a10(P,g){const a=P.paint=panels('#7d868c','#666f76');
  canopy(g,.7,-5.2,.46,.62,1.4);
  for(let i=0;i<7;i++){const t=i/7*PI*2;mesh(g,cyl(.04,.04,1,6),DARK,Math.cos(t)*.14,-.3+Math.sin(t)*.14,-8.3);}
  leg(P,g,.25,-5.4,-.7,.36,{twin:false});mirror(s=>leg(P,g,s*2.7,.2,-.8,.52,{twin:false}));
+},
+mig25(P,g){const a=P.paint=panels('#8b939b','#767e87');
+ body(g,[[-9.9,.02,.02,.02,.05],[-8,.42,.4,.4,.05],[-5,.7,.6,.62],[-1,.85,.55,.62],[4,.9,.5,.58],[7.5,.8,.42,.5],[9.4,.7,.38,.45]],a,{square:.9});
+ wings(P,g,[[1.9,.5,-1.3,6.4,.28],[7,.12,2.5,2,.1]],a,[{from:.05,to:.55,type:'flap',frac:.2},{from:.6,to:.97,type:'ail',frac:.25}]);
+ wings(P,g,[[1.4,-.55,5.1,3.2,.12],[3.9,-.8,7.4,1.3,.05]],a,SLAB);
+ mirror(s=>{
+  mesh(g,new THREE.BoxGeometry(.95,1.45,6.4),a,s*1.5,-.1,-1.9);
+  mesh(g,new THREE.PlaneGeometry(.8,1.25),DARK,s*1.5,-.1,-5.12);
+  mesh(g,new THREE.BoxGeometry(1.1,1.3,6),a,s*1.05,.05,4.9);
+  fin(P,g,[[.55,3.5,4.6,.14],[3.3,6.7,1.9,.06]],a,s*1.15,s*.2);
+  nozzle(P,g,s*.6,-.05,9.4,.62,true);
+  roundel(g,s*4.5,.58,2.3,.55);
+ });
+ canopy(g,.52,-4.9,.46,.55,2.4);
+ leg(P,g,0,-5.4,-.6,.3,{twin:false});mirror(s=>leg(P,g,s*1.55,1.3,-.5,.5,{twin:false}));
+},
+pa24(P,g){const w=P.paint=std(0xf2f0e8),blue=std(0x1f4f8f);
+ body(g,[[-2.95,.1,.12,.12],[-2.5,.38,.4,.42],[-1.2,.5,.62,.5],[.5,.52,.78,.5],[2,.4,.56,.35],[3.8,.2,.36,.2,.05],[4.65,.03,.2,.06,.1]],w,{square:.8});
+ wings(P,g,[[.5,-.55,-.75,1.62,.22],[3,-.5,-.75,1.62,.2],[5.5,-.3,-.75,1.62,.12]],w,MAIN);
+ wings({surf:P.surf},g,[[.05,.2,3.45,1.15,.09],[1.75,.22,3.9,.65,.05]],w,TAIL);
+ fin(P,g,[[.25,3,1.65,.1],[1.8,4.1,.75,.06]],blue);
+ mesh(g,new THREE.BoxGeometry(1.05,.36,1.7),GLASS,0,.62,-.1);
+ const ws=mesh(g,new THREE.BoxGeometry(.95,.55,.06),GLASS,0,.58,-1);ws.rotation.x=.75;
+ mesh(g,new THREE.BoxGeometry(1.1,.09,4),blue,0,.05,.3);
+ prop(P,g,0,0,-3.1,.95,2,0xb8bec6,.2);
+ leg(P,g,0,-1.8,-.35,.2,{twin:false});mirror(s=>leg(P,g,s*1.6,-.2,-.5,.27,{twin:false}));
+},
+kodiak(P,g){const w=P.paint=std(0xf3f1ea),or=std(0xdd7a1e);
+ body(g,[[-4.2,.2,.25,.25,.05],[-3.6,.5,.55,.55],[-2,.7,.85,.7],[.5,.75,1,.75,.1],[3,.6,.9,.55,.2],[5,.25,.45,.3,.4],[6,.05,.3,.1,.5]],w,{square:.8});
+ wings(P,g,[[.7,1.28,-1.3,1.95,.27],[3.5,1.33,-1.25,1.85,.24],[6.85,1.4,-.9,1.45,.13]],w,[{from:.05,to:.5,type:'flap',frac:.26},{from:.55,to:.97,type:'ail',frac:.24}]);
+ wings({surf:P.surf},g,[[.05,.62,4.6,1.35,.1],[2,.65,5,.85,.05]],w,TAIL);
+ fin(P,g,[[.5,4.1,2.2,.12],[2.5,5.3,1.15,.06]],or);
+ mesh(g,new THREE.BoxGeometry(1.5,.45,2),GLASS,0,.82,-.7);
+ mesh(g,new THREE.BoxGeometry(1,.42,4.2),w,0,-.95,.8);
+ mesh(g,new THREE.BoxGeometry(1.46,.1,3),or,0,.05,.4);
+ mirror(s=>{const st=mesh(g,new THREE.CylinderGeometry(.05,.05,3.1,8),METAL,s*2,.45,-.9);st.rotation.z=-s*.99;});
+ prop(P,g,0,.05,-4.5,1.3,4,0x24272b,.3);
+ leg(P,g,0,-2.9,-.6,.3,{twin:false});mirror(s=>leg(P,g,s*1.55,.3,-.6,.38,{twin:false}));
+},
+tbm850(P,g){const w=P.paint=std(0xeef1f4),navy=std(0x1c2c55),gold=std(0xb08a3c);
+ body(g,[[-4.6,.12,.16,.16],[-4,.48,.5,.52],[-2.5,.62,.72,.62],[-.3,.66,.9,.62,.1],[2,.58,.78,.5,.1],[3.8,.35,.52,.3,.15],[5.5,.12,.35,.15,.25],[6,.04,.3,.06,.3]],w,{square:.82});
+ wings(P,g,[[.55,-.6,-1.1,2.15,.27],[3.3,-.47,-.95,1.75,.2],[6.4,-.32,-.5,1.05,.1]],w,MAIN);
+ wings({surf:P.surf},g,[[.05,.4,4,1.55,.1],[1.95,.4,4.45,.75,.05]],w,TAIL);
+ fin(P,g,[[.4,3.1,2.3,.12],[2.4,4.55,1.05,.06]],navy);
+ mesh(g,new THREE.BoxGeometry(1.1,.4,1.7),GLASS,0,.7,-.35);
+ const ws=mesh(g,new THREE.BoxGeometry(1,.5,.06),GLASS,0,.66,-1.25);ws.rotation.x=.8;
+ mesh(g,new THREE.BoxGeometry(1.34,.09,4),gold,0,.12,-.2);
+ prop(P,g,0,0,-4.95,1.1,4,0x303236,.25);
+ leg(P,g,0,-3.1,-.45,.2,{twin:false});mirror(s=>leg(P,g,s*1.85,-.1,-.5,.28,{twin:false}));
+},
+b777(P,g){const w=P.paint=std(0xdfe4ea),red=std(0x9b2230),skin=liner(P,{len:73.9,stripe:'#9b2230',pitch:.58,rows:[[.2,-28,26]],doors:[-29.5,-16,3,22],deck:[-33.2,-31.9,.04,.16]});
+ body(g,[[-36.9,.05,.05,.05,-.9],[-35.4,1.5,1.55,1.4,-.6],[-32,2.7,3,2.7,-.2],[-27,3.1,3.2,3.1],[24,3.1,3.2,3.1],[30,2.4,3,2,.5],[36.9,.25,.5,.25,2.1]],skin);
+ wings(P,g,[[3.1,-2.3,-9,13.5,1.7],[10.5,-1.6,-4.4,9,1],[32.4,.8,9.2,2.6,.3]],w,MAIN);
+ wings(P,g,[[1.7,1.3,23.5,8.6,.7],[10.7,1.9,31.5,2.9,.2]],w,TAIL);
+ fin(P,g,[[3.1,19,11.5,.9],[13.6,29.5,4.8,.3]],red);
+ mirror(s=>{turbofan(P,g,s*10.3,-3.3,-5.5,1.75,7.2,w);mesh(g,new THREE.BoxGeometry(.4,1.4,5),w,s*10.3,-1.6,-3.7);});
+ leg(P,g,0,-26,-2.4,.58);mirror(s=>leg(P,g,s*5.6,2.5,-2.5,.64,{axles:3}));
+},
+a320neo(P,g){const w=P.paint=std(0xdfe4e9),tail=std(0xd9531e),skin=liner(P,{len:37.6,stripe:'#d9531e',rows:[[.235,-13,11]],doors:[-13.9,11.6],deck:[-16.9,-15.9,.03,.19]});
+ body(g,[[-18.8,.05,.05,.05,-.45],[-17.8,1,.85,.9,-.3],[-16,1.65,1.6,1.65,-.08],[-13.5,1.98,2.07,2.07],[8,1.98,2.07,2.07],[13,1.35,1.6,1.1,.45],[18.8,.15,.35,.15,1.25]],skin);
+ wings(P,g,[[1.7,-1.1,-4.2,6.6,.75],[6.4,-.75,-1.8,4,.42],[17.9,.45,4.3,1.5,.14]],w,MAIN);
+ wings(P,g,[[.8,.7,13.4,3.9,.3],[6.2,1.05,17,1.4,.1]],w,TAIL);
+ fin(P,g,[[1.7,11,5.8,.4],[8,16,2,.15]],tail);
+ mirror(s=>{turbofan(P,g,s*5.7,-1.95,-2.9,1.25,4.4,w);mesh(g,new THREE.BoxGeometry(.22,.7,2.6),w,s*5.7,-.95,-2.1);
+  fin({surf:P.surf},g,[[.1,4.2,1.9,.1],[2.1,5.9,.8,.05]],tail,s*17.9,s*.3,false);});
+ leg(P,g,0,-14,-1.5,.38);mirror(s=>leg(P,g,s*3.8,1,-1.2,.62));
 },
 c130(P,g){const a=P.paint=panels('#7f8890');
  body(g,[[-14.8,.15,.2,.2,-.5],[-14,1.2,1,1,-.35],[-12,2.1,2,1.8],[-8,2.2,2.2,2],[4,2.2,2.2,2],[9,1.5,1.9,.8,.9],[13,.6,1.1,.4,1.8],[15,.2,.5,.2,2.2]],a,{square:.85});
@@ -790,7 +862,7 @@ function puff(p,color,size,life,grow,alpha,v){
 function updatePuffs(dt){for(const q of puffs){if(!q.s.visible)continue;q.t+=dt;if(q.t>=q.life){q.s.visible=false;continue;}
  q.s.position.addScaledVector(q.v,dt);q.s.scale.setScalar(q.size*(1+q.grow*q.t));q.s.material.opacity=q.a*(1-q.t/q.life);}}
 /* ===== state ===== */
-let spec=PLANES[3],model=null,mode='hangar',S=null;
+let spec=PLANES.find(p=>p.id==='f16'),model=null,mode='hangar',S=null;
 const opt={start:'runway',time:'day',weather:'calm',realism:'real'};
 const input={pitch:0,roll:0,yaw:0,brake:false,thr:0};
 const pos=new V3(),vel=new V3(),quat=new THREE.Quaternion();
@@ -1333,9 +1405,9 @@ function blink(t,vis){for(const l of model.lights){const on=!l.strobe?true:l.str
  const night=TIMES[timeOfDay].night;l.s.visible=on&&vis&&(night>0||!!l.strobe);l.s.scale.setScalar(l.size*(l.strobe?1.4:1)*(night>.5?1.3:.7));}}
 
 /* ===== hangar ===== */
-let cat='All',sel=3;
+let cat='All',sel=PLANES.findIndex(p=>p.id==='f16');
 const cards=PLANES.map((p,i)=>{const b=document.createElement('button');b.className='card';b.innerHTML=`<b>${p.name}</b><span>${p.kind}</span>`;b.onclick=()=>pick(i);$('planes').appendChild(b);return b;});
-['All','Fighters','Heavies','Classics','Special'].forEach(n=>{const b=document.createElement('button');b.textContent=n;b.dataset.cat=n;b.onclick=()=>{cat=n;filter();};$('cats').appendChild(b);});
+['All','Light','Fighters','Heavies','Classics','Special'].forEach(n=>{const b=document.createElement('button');b.textContent=n;b.dataset.cat=n;b.onclick=()=>{cat=n;filter();};$('cats').appendChild(b);});
 [['◀',-1,'Previous plane'],['▶',1,'Next plane']].forEach(([t,d,label])=>{const b=document.createElement('button');b.className='nav';b.textContent=t;b.setAttribute('aria-label',label);
  b.onclick=()=>step_(d);$('cats').appendChild(b);});
 const shown=()=>PLANES.map((p,i)=>i).filter(i=>cat==='All'||PLANES[i].group===cat);
@@ -1409,7 +1481,7 @@ function frame(now){
 }
 try{const o=JSON.parse(localStorage.getItem('throttle-up'));for(const k of ['start','time','weather','realism'])if(o&&[...$(k).options].some(x=>x.value===o[k]))$(k).value=o[k];}catch(e){}
 applyOptions();setTime(opt.time,opt.weather==='storm');
-filter();pick(3);
+filter();pick(sel);
 requestAnimationFrame(frame);
 /* test hook */
 window.__fly={scene,renderer,sun,hemi,PLANES,input,pos,vel,quat,pick,opt,refSpeeds,
