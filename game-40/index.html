@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Blockling Brawl</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14102a">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#14102a;font-family:"Trebuchet MS",system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -16,7 +20,8 @@ h2{font-size:clamp(24px,5vw,38px);color:#ffd54a;text-shadow:0 3px 0 #9b3d8f;marg
 h3{margin:14px 0 8px;font-size:15px;letter-spacing:2px;text-transform:uppercase;color:#bfb4f0}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 button{font:inherit;color:#fff;cursor:pointer;border:3px solid #5b4a9e;background:#2c2158;border-radius:14px;padding:10px 14px;touch-action:manipulation}
-button:hover{background:#3b2d74}
+@media(hover:hover){button:hover{background:#3b2d74}}
+button:active{transform:scale(.96)}
 button.sel{border-color:#ffd54a;background:#4a3590;box-shadow:0 0 14px #ffd54a66}
 button.big{background:#3fbf5a;border-color:#8cf09f;font-size:24px;font-weight:bold;padding:12px 44px;margin-top:18px;box-shadow:0 5px 0 #23783a}
 .blook{width:92px;display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -46,10 +51,49 @@ input{font:inherit;font-size:18px;text-align:center;color:#fff;background:#1c143
  .card canvas{grid-row:span 3}
  .blook{width:30%}
 }
+*{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+#safe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#tools{top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left))}
+.screen{overscroll-behavior:contain;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body.touch .keys{display:none}
+body.touch #tools button{min-width:44px;min-height:44px;font-size:19px}
+body.touch .screen .panel{padding-top:58px}
+@media(max-height:500px){
+ .panel{padding:8px 12px}
+ body.touch .screen .panel{padding-top:10px}
+ body.touch .screen .panel h1,h1{font-size:30px;margin-bottom:4px;text-shadow:0 3px 0 #9b3d8f}
+ h2{font-size:22px;margin-bottom:6px}
+ h3{margin:8px 0 5px}
+ .blook{width:78px;padding:5px}.blook canvas{width:44px!important;height:44px!important}
+ .opt{min-height:0}
+ .card{width:30%;min-width:180px;min-height:0;gap:4px;padding:8px}.card canvas{width:36px!important;height:36px!important}.card .desc{font-size:12px}
+ button.big{font-size:20px;margin-top:10px;padding:9px 32px}
+ .code{font-size:30px}
+}
+/* phones: two options per row, and the start buttons stay on screen */
+@media(max-width:600px),(max-height:500px){
+ #maps,#diffs,#lobbyMaps{flex-wrap:nowrap;align-items:stretch}
+ #maps .opt,#diffs .opt,#lobbyMaps .opt{width:auto;flex:1;min-width:0;min-height:0;padding:8px}
+ .opt small{font-size:12px}
+ #blooks{gap:6px}
+ .blook{padding:5px;gap:0;font-size:14px}.blook canvas{width:46px!important;height:46px!important}
+ #menu h3{margin:8px 0 5px}
+ .startRow{position:sticky;bottom:0;background:#0e0a20;padding:6px 0 10px;margin-top:8px;flex-wrap:nowrap;z-index:1}
+ .startRow button.big{margin-top:0;font-size:18px;padding:12px 10px;flex:1}
+}
+@media(max-width:400px){h1,body.touch .screen .panel h1{font-size:29px}.startRow button.big{font-size:16px;white-space:nowrap;align-self:stretch}}
+/* PvP level-up picker: sits up top and never pauses the fight */
+#picks{position:fixed;left:50%;transform:translateX(-50%);top:calc(108px + env(safe-area-inset-top));width:min(520px,96vw);display:flex;gap:6px;z-index:1}
+#picks[hidden]{display:none}
+#picks button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;background:#2c2158e6;border-color:#ffd54a;touch-action:none}
+#picks b{font-size:13px;line-height:1.15}#picks span{font-size:10px;color:#7df0ff;font-weight:bold}
+@media(min-width:900px){#picks{top:12px}}
+@media(max-height:500px){#picks{top:calc(6px + env(safe-area-inset-top));width:min(440px,calc(100vw - 260px))}#picks canvas{width:24px!important;height:24px!important}}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
+<div id="safe"></div>
 <div id="tools"><button id="muteBtn">Sound: On</button><button id="pauseBtn" hidden>Pause</button></div>
 
 <div class="screen on" id="menu"><div class="panel">
@@ -57,15 +101,16 @@ input{font:inherit;font-size:18px;text-align:center;color:#fff;background:#1c143
  <h3>Choose your Blockling</h3><div class="row" id="blooks"></div>
  <h3>Choose a map</h3><div class="row" id="maps"></div>
  <h3>Difficulty</h3><div class="row" id="diffs"></div>
- <div class="row" style="align-items:flex-end"><button class="big" id="startBtn">START BRAWL</button>
+ <div class="row startRow" style="align-items:flex-end"><button class="big" id="startBtn">START BRAWL</button>
  <button class="big" id="onlineBtn" style="background:#3d8fe0;border-color:#9fd0ff;box-shadow:0 5px 0 #235a94">ONLINE PVP</button></div>
  <div class="best" id="menuBest"></div>
- <div class="hint">Move with WASD / arrows, or hold and drag. Weapons fire by themselves. P or Esc pauses, M mutes.</div>
+ <div class="hint keys">Move with WASD / arrows, or hold and drag. Weapons fire by themselves. P or Esc pauses, M mutes.</div>
+ <div class="hint" id="touchHint" hidden>Put your thumb anywhere and slide to move. Weapons fire by themselves.</div>
 </div></div>
 
 <div class="screen" id="choose"><div class="panel">
  <h2 id="chooseTitle"></h2><div class="row" id="cards"></div>
- <div class="hint">Click a card or press 1, 2 or 3</div>
+ <div class="hint keys">Click a card or press 1, 2 or 3</div>
 </div></div>
 
 <div class="screen" id="pause"><div class="panel">
@@ -106,6 +151,8 @@ input{font:inherit;font-size:18px;text-align:center;color:#fff;background:#1c143
  <button class="big" id="lobbyBtn">Back to lobby</button><br><button id="leave2" style="margin-top:14px">Leave server</button>
 </div></div>
 
+<div id="picks" hidden></div>
+
 <div class="screen" id="quitNet"><div class="panel">
  <h2>Leave the match?</h2><div class="best">The match keeps running while this is open.</div>
  <div class="row"><button class="big" id="stayBtn">Keep fighting</button><button class="big" id="leave3" style="background:#b8445c;border-color:#ff9aab;box-shadow:0 5px 0 #6e2234">Leave</button></div>
@@ -124,11 +171,15 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const pick=a=>a[Math.random()*a.length|0];
 const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 let W=0,H=0,DPR=1,ZOOM=1;
+let TOUCH=matchMedia("(pointer:coarse)").matches;
+const SAFE={t:0,r:0,b:0,l:0};
 function resize(){
-  DPR=Math.min(window.devicePixelRatio||1,2);
+  DPR=Math.min(window.devicePixelRatio||1,TOUCH?1.75:2); /* lighter on phones */
   W=window.innerWidth;H=window.innerHeight;
   cv.width=W*DPR;cv.height=H*DPR;
-  ZOOM=clamp(Math.min(W,H)/720,.6,1);
+  ZOOM=clamp(Math.min(W,H)/720,TOUCH?.68:.6,1);
+  const cs=getComputedStyle($("safe"));
+  SAFE.t=parseFloat(cs.paddingTop)||0;SAFE.r=parseFloat(cs.paddingRight)||0;SAFE.b=parseFloat(cs.paddingBottom)||0;SAFE.l=parseFloat(cs.paddingLeft)||0;
 }
 addEventListener("resize",resize);resize();
 
@@ -166,7 +217,10 @@ function sfx(name){
   else if(name==="boss"){tone(90,.5,"sawtooth",.1);tone(95,.5,"sawtooth",.1,.25)}
   else if(name==="over")[440,370,311,220].forEach((f,i)=>tone(f,.35,"triangle",.1,i*.22));
 }
-function setMute(m){muted=m;store.set("bb_mute",m);$("muteBtn").textContent="Sound: "+(m?"Off":"On")}
+function setMute(m){muted=m;store.set("bb_mute",m);const b=$("muteBtn");b.textContent=TOUCH?(m?"🔇":"🔊"):"Sound: "+(m?"Off":"On");b.setAttribute("aria-label",m?"Sound off":"Sound on")}
+function useTouch(){
+  document.body.classList.add("touch");$("touchHint").hidden=false;$("pauseBtn").textContent="⏸";$("pauseBtn").setAttribute("aria-label","Pause");setMute(muted);
+}
 
 /* ---------- drawing helpers ---------- */
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -328,7 +382,7 @@ const pSpeed=()=>190*(1+L("speed")*.06+S.boost.spd*.05);
 const magnetR=()=>80+L("magnet")*22;
 
 /* ---------- screens ---------- */
-function show(id){["menu","choose","pause","over","online","lobby","result","quitNet"].forEach(n=>$(n).classList.toggle("on",n===id));$("pauseBtn").hidden=!(state==="play")}
+function show(id){["menu","choose","pause","over","online","lobby","result","quitNet"].forEach(n=>$(n).classList.toggle("on",n===id));$("pauseBtn").hidden=!(state==="play");$("picks").hidden=!(NET.match&&NET.picks&&state==="play")}
 
 function buildMenu(){
   BLOOKS.forEach((b,i)=>{
@@ -359,20 +413,24 @@ function startRun(){
   const pool=[...STARTERS].sort(()=>Math.random()-.5).slice(0,3);
   openCards("Pick your starter weapon",pool.map(id=>({id})),"starter");
 }
+function describe(o){
+  const it=ITEMS[o.id];let name,tag,desc,icon=o.id;
+  if(o.evo){name=o.evo.name;tag="LEVEL 11 EVOLUTION";desc=o.evo.desc;icon=o.evo.a}
+  else if(!it){const b=BOOSTS.find(b=>b.id===o.id);name=b.name;tag="ENDLESS BOOST";desc=b.desc}
+  else{
+    const n=L(o.id);name=it.name;tag=n?"LEVEL "+n+" → "+(n+1):(it.w?"NEW WEAPON":"NEW PASSIVE");desc=n?it.up:it.desc;
+    const ev=EVOS.find(e=>e.a===o.id||e.b===o.id);
+    if(ev)desc+=" Evolves with "+ITEMS[ev.a===o.id?ev.b:ev.a].name+".";
+  }
+  return{name,tag,desc,icon};
+}
 function openCards(title,list,mode){
-  state=mode;cards=list;cardsReadyAt=performance.now()+350;drag.on=false;
+  state=mode;cards=list;cardsReadyAt=performance.now()+(TOUCH?550:350);drag.on=false;
   $("chooseTitle").textContent=title;
   const box=$("cards");box.innerHTML="";
   list.forEach((o,i)=>{
     const btn=document.createElement("button");btn.className="card"+(o.evo?" evo":"");
-    const it=ITEMS[o.id];let name,tag,desc,icon=o.id;
-    if(o.evo){name=o.evo.name;tag="LEVEL 11 EVOLUTION";desc=o.evo.desc;icon=o.evo.a}
-    else if(!it){const b=BOOSTS.find(b=>b.id===o.id);name=b.name;tag="ENDLESS BOOST";desc=b.desc}
-    else{
-      const n=L(o.id);name=it.name;tag=n?"LEVEL "+n+" → "+(n+1):(it.w?"NEW WEAPON":"NEW PASSIVE");desc=n?it.up:it.desc;
-      const ev=EVOS.find(e=>e.a===o.id||e.b===o.id);
-      if(ev)desc+=" Evolves with "+ITEMS[ev.a===o.id?ev.b:ev.a].name+".";
-    }
+    const{name,tag,desc,icon}=describe(o);
     btn.innerHTML="<b></b><span class='tag'></span><span class='desc'></span>";
     btn.children[0].textContent=name;btn.children[1].textContent=tag;btn.children[2].textContent=desc;
     btn.prepend(iconCanvas(icon,52));
@@ -737,6 +795,10 @@ function moveDir(){
   let x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
   let y=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
   if(x||y){const d=Math.hypot(x,y);return[x/d,y/d,1]}
+  if(drag.on&&drag.stick){ /* thumb joystick */
+    const dx=drag.x-drag.ox,dy=drag.y-drag.oy,d=Math.hypot(dx,dy);
+    return d>7?[dx/d,dy/d,Math.min(1,d/40)]:[0,0,0];
+  }
   if(drag.on){
     const v=viewRect(),dx=v.x+drag.x/ZOOM-S.p.x,dy=v.y+drag.y/ZOOM-S.p.y,d=Math.hypot(dx,dy);
     if(d>8)return[dx/d,dy/d,Math.min(1,d/40)];
@@ -750,6 +812,16 @@ function movePlayer(dt){
   S.cam.x=vw>=ARENA?ARENA/2:clamp(p.x,vw/2,ARENA-vw/2);
   S.cam.y=vh>=ARENA?ARENA/2:clamp(p.y,vh/2,ARENA-vh/2);
 }
+function collectGems(dt){
+  const p=S.p;
+  for(const gm of S.gems){
+    const dx=p.x-gm.x,dy=p.y-gm.y,d=Math.hypot(dx,dy)||1;
+    if(d<magnetR())gm.pull=true;
+    if(gm.pull){gm.spd+=900*dt;const st=Math.min(d,gm.spd*dt);gm.x+=dx/d*st;gm.y+=dy/d*st}
+    if(d<p.r+8){gm.got=true;S.xp+=gm.v;S.crystals++;sfx("chime")}
+  }
+  S.gems=S.gems.filter(o=>!o.got);
+}
 function update(dt){
   const p=S.p;
   S.t+=dt;p.inv-=dt;
@@ -759,13 +831,7 @@ function update(dt){
   buildGrid();updateWeapons(dt);updateShots(dt);if(state!=="play")return;
   S.enemies=S.enemies.filter(e=>!e.dead);
 
-  for(const gm of S.gems){
-    const dx=p.x-gm.x,dy=p.y-gm.y,d=Math.hypot(dx,dy)||1;
-    if(d<magnetR())gm.pull=true;
-    if(gm.pull){gm.spd+=900*dt;const st=Math.min(d,gm.spd*dt);gm.x+=dx/d*st;gm.y+=dy/d*st}
-    if(d<p.r+8){gm.got=true;S.xp+=gm.v;S.crystals++;sfx("chime")}
-  }
-  S.gems=S.gems.filter(o=>!o.got);
+  collectGems(dt);
   for(const it of S.items){
     if(Math.hypot(p.x-it.x,p.y-it.y)<p.r+16){
       it.got=true;sfx("pickup");
@@ -903,19 +969,24 @@ function render(){
   g.globalAlpha=1;
   g.restore();
   drawHUD(v);
+  if(drag.on&&drag.stick&&state==="play"&&!S.p.dead){
+    g.globalAlpha=.45;circ(g,drag.ox,drag.oy,52,"#1c1236");g.strokeStyle="#fff";g.lineWidth=3;g.beginPath();g.arc(drag.ox,drag.oy,52,0,TAU);g.stroke();
+    g.globalAlpha=.8;circ(g,drag.x,drag.y,23,"#fff");g.globalAlpha=1;
+  }
 }
 function text(t,x,y,size,col,align="left"){
   g.font="bold "+size+"px Trebuchet MS, sans-serif";g.textAlign=align;g.lineWidth=4;g.lineJoin="round";g.strokeStyle="#1c1236";g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y);
 }
 function drawHUD(v){
   if(NET.match){netHUD(v);return}
-  text(fmt(S.t),W-12,32,26,"#fff","right");
-  text(DIFFS[sel.diff].name,W-12,52,14,sel.diff==="hard"?"#ff7b8d":"#8dffa6","right");
-  text("Crystals "+S.crystals,W-12,72,13,"#8fd3ff","right");
-  text("Monsters "+S.kills,W-12,90,13,"#ffd54a","right");
+  const rx=W-12-SAFE.r,ty=SAFE.t;
+  text(fmt(S.t),rx,ty+32,26,"#fff","right");
+  text(DIFFS[sel.diff].name,rx,ty+52,14,sel.diff==="hard"?"#ff7b8d":"#8dffa6","right");
+  text("Crystals "+S.crystals,rx,ty+72,13,"#8fd3ff","right");
+  text("Monsters "+S.kills,rx,ty+90,13,"#ffd54a","right");
   /* XP bar */
-  const by=H-24;
-  g.fillStyle="#1c1236";g.fillRect(0,by,W,24);
+  const by=H-24-SAFE.b;
+  g.fillStyle="#1c1236";g.fillRect(0,by,W,24+SAFE.b);
   g.fillStyle="#35a7ff";g.fillRect(0,by+3,W*Math.min(1,S.xp/S.need),18);
   text("Level "+S.level,W/2,by+17,14,"#fff","center");
   drawIcons(by);
@@ -923,9 +994,9 @@ function drawHUD(v){
   if(S.bannerT>0){g.globalAlpha=Math.min(1,S.bannerT);text(S.banner,W/2,Math.max(100,H*.18),Math.min(30,W/15),"#ffd54a","center");g.globalAlpha=1}
 }
 function drawIcons(by){
-  const size=W<600?30:38,per=Math.max(4,Math.floor((W*(W<600?.95:.6))/(size+4))),rows=Math.ceil(S.order.length/per);
+  const small=Math.min(W,H)<600,size=small?30:38,per=Math.max(4,Math.floor(((W-SAFE.l-SAFE.r)*(W<600?.95:.6))/(size+4))),rows=Math.ceil(S.order.length/per);
   S.order.forEach((id,i)=>{
-    const x=8+(i%per)*(size+4),y=by-8-(rows-Math.floor(i/per))*(size+4),n=L(id);
+    const x=8+SAFE.l+(i%per)*(size+4),y=by-8-(rows-Math.floor(i/per))*(size+4),n=L(id);
     rr(g,x,y,size,size,8);g.fillStyle="rgba(28,18,54,.82)";g.fill();
     g.lineWidth=2;g.strokeStyle=n>10?"#ffd54a":ITEMS[id].w?"#8c6ee0":"#4aa8d8";g.stroke();
     g.save();g.translate(x+size/2,y+size/2-2);drawIcon(g,id,size*.7);g.restore();
@@ -962,14 +1033,21 @@ addEventListener("keydown",e=>{
   if(e.code==="KeyM")setMute(!muted);
   if(e.code==="KeyP"||e.code==="Escape")setPause(state==="play");
   const n={Digit1:0,Digit2:1,Digit3:2,Numpad1:0,Numpad2:1,Numpad3:2}[e.code];
-  if(n!==undefined)chooseCard(n);
+  if(n!==undefined){if(NET.match)netPick(n);else chooseCard(n)}
 });
 addEventListener("keyup",e=>keys[e.code]=false);
 addEventListener("pagehide",()=>{if(state==="play"||state==="paused"||state==="levelup")saveBuild()});
 addEventListener("blur",()=>{for(const k in keys)keys[k]=false;drag.on=false});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)setPause(true)});
-cv.addEventListener("pointerdown",e=>{initAudio();if(state!=="play")return;drag.on=true;drag.id=e.pointerId;drag.x=e.clientX;drag.y=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-cv.addEventListener("pointermove",e=>{if(drag.on&&e.pointerId===drag.id){drag.x=e.clientX;drag.y=e.clientY}});
+cv.addEventListener("pointerdown",e=>{initAudio();if(e.pointerType==="touch"&&!TOUCH){TOUCH=true;useTouch();resize()}
+  if(state!=="play"||(drag.on&&e.pointerId!==drag.id))return; /* a second finger doesn't steal the stick */
+  drag.on=true;drag.id=e.pointerId;drag.x=drag.ox=e.clientX;drag.y=drag.oy=e.clientY;drag.stick=e.pointerType==="touch";try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener("pointermove",e=>{
+  if(!drag.on||e.pointerId!==drag.id)return;
+  drag.x=e.clientX;drag.y=e.clientY;
+  const dx=drag.x-drag.ox,dy=drag.y-drag.oy,d=Math.hypot(dx,dy);
+  if(d>50){drag.ox+=dx/d*(d-50);drag.oy+=dy/d*(d-50)} /* the base follows the thumb, so turning back is instant */
+});
 ["pointerup","pointercancel"].forEach(t=>cv.addEventListener(t,e=>{if(e.pointerId===drag.id)drag.on=false}));
 cv.addEventListener("contextmenu",e=>e.preventDefault());
 
@@ -982,7 +1060,7 @@ $("resumeBtn").onclick=()=>setPause(false);
 $("quitBtn").onclick=toMenu;
 $("pauseBtn").onclick=()=>setPause(true);
 $("muteBtn").onclick=()=>{initAudio();setMute(!muted)};
-setMute(muted);buildMenu();show("menu");requestAnimationFrame(frame);
+if(TOUCH){useTouch();resize()}setMute(muted);buildMenu();show("menu");requestAnimationFrame(frame);
 </script>
 <script>
 "use strict";
@@ -1017,7 +1095,7 @@ const send=(event,payload)=>{if(room)room.send({type:"broadcast",event,payload})
 function openOnline(msg=""){
   initAudio();state="online";S=null;NET.match=false;ARENA=3200;show("online");netMsg(msg);
   const b=store.get(BUILD_KEY,null);
-  $("buildInfo").textContent=b?"You fight with your best run: level "+b.level+" ("+b.order.map(id=>ITEMS[id].name).join(", ")+")":"No best run saved yet, so you get a starter kit. Finish a solo run to bring your own build.";
+  $("buildInfo").textContent=b?"You fight with your best run: level "+b.level+" ("+b.order.filter(id=>ITEMS[id].w).map(id=>ITEMS[id].name).join(", ")+")":"No best run saved yet, so you get a starter kit. Finish a solo run to bring your own build.";
   $("nameIn").value=$("nameIn").value||store.get("bb_name","")||BLOOKS[sel.blook].name;
   watchServers();
 }
@@ -1148,8 +1226,9 @@ function startMatch(m){
     players.set(id,{id,pl:id,uid:-(i+1),name:String(info.name||"Player").slice(0,12),blook:BLOOKS[num(info.blook)]?num(info.blook):0,
       x,y,tx:x,ty:y,hp:1,max:1,dead:false,r:17,flash:0,orbCd:0,orbs:[],shots:[],pud:[],ring:0,seen:performance.now()});
   });
-  Object.assign(NET,{match:true,round:m.round,players,ids:m.ids,count:3,sendT:0,hits:{},mdmg:{},mons:new Map(),outShots:[],credits:[],guard:{},lastBy:null,deadBy:null,spawnT:0,boss:90,endAt:0,kos:0,hostSeen:performance.now()});
+  Object.assign(NET,{match:true,round:m.round,players,ids:m.ids,count:3,sendT:0,hits:{},mdmg:{},mons:new Map(),outShots:[],credits:[],guard:{},gain:0,pending:0,picks:null,lastBy:null,deadBy:null,spawnT:0,boss:90,endAt:0,kos:0,hostSeen:performance.now()});
   if(NET.host){L_.playing=true;trackMe()}
+  S.xp=0;S.need=matchNeed(0);
   state="play";show(null);banner("Last one standing wins!");sfx("boss");
 }
 /* called from hurtEnemy. Returns true when the hit is handled here. */
@@ -1169,14 +1248,40 @@ function number(e,v,crit){
 function netKill(e){ /* host only */
   burst(e.x,e.y,e.t.col,e.t.boss?40:6);
   if(e.t.boss){banner(e.t.boss+" defeated!");S.shake=18;sfx("boom")}
-  credit(e.by,e.t.boss?60:3);
+  credit(e.by,e.t.boss?60:3,Math.round(e.x),Math.round(e.y),e.t.boss?40:e.t.xp*2);
 }
-function credit(id,heal){
-  if(id===myId)reward(heal);else if(id)NET.credits.push([id,heal]);
+function credit(id,heal,x,y,xp){
+  if(id===myId)reward(heal,x,y,xp);else if(id)NET.credits.push([id,heal,x,y,xp]);
 }
-function reward(heal){
+/* the killer gets a heal, plus an XP crystal that only they can see and collect */
+function reward(heal,x,y,xp){
   S.kills++;
-  if(!S.p.dead)S.p.hp=Math.min(S.p.max,S.p.hp+heal);
+  if(S.p.dead)return;
+  S.p.hp=Math.min(S.p.max,S.p.hp+heal);
+  if(xp>0)addGem(num(x),num(y),num(xp));
+}
+/* match levels are cheap and separate from the build's level, so even a big build keeps levelling */
+const matchNeed=gained=>5+gained*3;
+function netLevels(){
+  while(S.xp>=S.need){S.xp-=S.need;S.level++;NET.gain++;NET.pending++;S.need=matchNeed(NET.gain)}
+  if(NET.pending>0&&!NET.picks&&!S.p.dead&&state==="play")openPicks();
+}
+function openPicks(){
+  NET.pending--;NET.picks=rollChoices();NET.picksAt=performance.now()+500;sfx("level");
+  const box=$("picks");box.innerHTML="";
+  NET.picks.forEach((o,i)=>{
+    const d=describe(o),b=document.createElement("button"),n=document.createElement("b"),t=document.createElement("span");
+    n.textContent=d.name;t.textContent=(TOUCH?"":(i+1)+" · ")+(o.evo?"EVOLVE":d.tag);b.title=d.desc;
+    b.append(iconCanvas(d.icon,32),n,t);
+    /* pointerdown, so a second finger can pick while the first is still steering */
+    b.addEventListener("pointerdown",e=>{e.preventDefault();netPick(i)});
+    box.append(b);
+  });
+  show(null);
+}
+function netPick(i){
+  if(!NET.match||state!=="play"||!NET.picks||!NET.picks[i]||performance.now()<NET.picksAt)return;
+  const o=NET.picks[i];NET.picks=null;applyChoice(o);banner(describe(o).name+"!");S.bannerT=1.2;show(null);
 }
 function netTarget(e){
   let best=S.p.dead?null:S.p,bd=best?Math.hypot(best.x-e.x,best.y-e.y):1e9;
@@ -1186,7 +1291,7 @@ function netTarget(e){
 function netShot(e,a,dmg){if(NET.host&&NET.outShots.length<60)NET.outShots.push([Math.round(e.x),Math.round(e.y),+a.toFixed(2),Math.round(dmg),e.t.boss?1:0])}
 function netDie(){
   const p=S.p;p.dead=true;p.hp=0;NET.deadBy=NET.lastBy;NET.sendT=0;S.shake=14;sfx("over");
-  burst(p.x,p.y,BLOOKS[sel.blook].body,30);S.shots=[];S.puddles=[];
+  burst(p.x,p.y,BLOOKS[sel.blook].body,30);S.shots=[];S.puddles=[];S.gems=[];NET.picks=null;NET.pending=0;$("picks").hidden=true;
   banner("You're out! Spectating…");S.bannerT=4;
 }
 
@@ -1248,6 +1353,7 @@ function netUpdate(dt){
   }
   S.enemies=S.enemies.filter(e=>!e.pl&&!e.dead);
   if(!NET.match)return;
+  if(!p.dead){collectGems(dt);netLevels()}
 
   NET.sendT-=dt;
   if(NET.sendT<=0){
@@ -1285,7 +1391,7 @@ function onTick(m){
   q.seen=performance.now();q.tx=num(m.x,q.tx);q.ty=num(m.y,q.ty);q.hp=num(m.hp);q.max=num(m.max,1)||1;
   if(m.d&&!q.dead){
     q.dead=true;burst(q.x,q.y,BLOOKS[q.blook].body,30);
-    if(m.by===myId){NET.kos++;reward(40);banner("You knocked out "+q.name+"!")}else banner(q.name+" is out!");
+    if(m.by===myId){NET.kos++;reward(40);if(!S.p.dead)S.xp+=S.need;banner("You knocked out "+q.name+"! Level up!")}else banner(q.name+" is out!");
   }
   q.orbs=arr(m.o).slice(0,20);q.shots=arr(m.s).slice(0,24);q.pud=arr(m.q).slice(0,6);q.e=num(m.e);
   /* their hits on me */
@@ -1317,7 +1423,7 @@ function onTick(m){
       const [x,y,a,dmg,boss]=f;
       S.foeShots.push({x,y,vx:Math.cos(a)*230,vy:Math.sin(a)*230,r:8,dmg,life:4,col:sel.map==="snow"?"#9fe8ff":"#ff8a4a"});
     }
-    for(const [id,heal] of arr(m.C))if(id===myId)reward(num(heal));
+    for(const [id,heal,x,y,xp] of arr(m.C))if(id===myId)reward(num(heal),x,y,xp);
   }
 }
 function endMatch(m){
@@ -1350,13 +1456,15 @@ function netDraw(vis){
 }
 function netHUD(v){
   const alive=[...NET.players.values()].filter(q=>!q.dead).length+(S.p.dead?0:1);
-  text(fmt(S.t),W-12,32,26,"#fff","right");
-  text("Server "+L_.code,W-12,52,14,"#7df0ff","right");
-  text("Alive "+alive+"/"+NET.ids.length,W-12,72,13,"#8dffa6","right");
-  text("Knockouts "+NET.kos,W-12,90,13,"#ffd54a","right");
-  g.fillStyle="#1c1236";g.fillRect(0,H-24,W,24);
-  text("Build level "+S.level,W/2,H-7,14,"#fff","center");
-  drawIcons(H-24);drawArrows(v);
+  const rx=W-12-SAFE.r,ty=SAFE.t,by=H-24-SAFE.b;
+  text(fmt(S.t),rx,ty+32,26,"#fff","right");
+  text("Server "+L_.code,rx,ty+52,14,"#7df0ff","right");
+  text("Alive "+alive+"/"+NET.ids.length,rx,ty+72,13,"#8dffa6","right");
+  text("Knockouts "+NET.kos,rx,ty+90,13,"#ffd54a","right");
+  g.fillStyle="#1c1236";g.fillRect(0,by,W,24+SAFE.b);
+  g.fillStyle="#35a7ff";g.fillRect(0,by+3,W*Math.min(1,S.xp/S.need),18);
+  text("Level "+S.level+(NET.gain?" (+"+NET.gain+" this match)":""),W/2,by+17,14,"#fff","center");
+  drawIcons(by);drawArrows(v);
   for(const q of NET.players.values()){ /* point at off-screen rivals */
     if(q.dead)continue;
     const sx=(q.x-v.x)*ZOOM,sy=(q.y-v.y)*ZOOM;
@@ -1364,7 +1472,7 @@ function netHUD(v){
     g.save();g.translate(clamp(sx,26,W-26),clamp(sy,110,H-90));g.rotate(Math.atan2(sy-H/2,sx-W/2));poly(g,[[18,0],[-10,-13],[-10,13]],"#ff9aab");g.restore();
   }
   if(NET.count>0)text(Math.ceil(NET.count),W/2,H*.36,72,"#ffd54a","center");
-  if(S.bannerT>0){g.globalAlpha=Math.min(1,S.bannerT);text(S.banner,W/2,Math.max(100,H*.18),Math.min(30,W/15),"#ffd54a","center");g.globalAlpha=1}
+  if(S.bannerT>0){g.globalAlpha=Math.min(1,S.bannerT);text(S.banner,W/2,NET.picks?Math.max(230,H*.3):Math.max(100,H*.18),Math.min(30,W/15),"#ffd54a","center");g.globalAlpha=1}
 }
 
 /* browsers pause animation in hidden tabs; a worker timer keeps a match (and especially the host) running */
@@ -1373,6 +1481,20 @@ try{
   let prev=performance.now();
   w.onmessage=()=>{const now=performance.now(),dt=Math.min(.1,(now-prev)/1000);prev=now;if(document.hidden&&NET.match){netUpdate(dt);if(S)updateFx(dt)}};
 }catch(e){}
+
+/* phones must not lock mid-match, especially the host's */
+let wake=null,waking=false;
+async function keepAwake(){
+  const want=!!room&&!document.hidden;
+  if(!navigator.wakeLock||waking)return;
+  waking=true;
+  try{
+    if(want&&(!wake||wake.released))wake=await navigator.wakeLock.request("screen");
+    else if(!want&&wake){await wake.release();wake=null}
+  }catch(e){}
+  waking=false;
+}
+setInterval(keepAwake,2000);document.addEventListener("visibilitychange",keepAwake);
 
 /* ---------- buttons ---------- */
 const toOnline=()=>{leaveRoom();openOnline()};
