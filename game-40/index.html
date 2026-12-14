@@ -34,6 +34,10 @@ button.big{background:#3fbf5a;border-color:#8cf09f;font-size:24px;font-weight:bo
 .stat b{font-size:24px}
 .best{color:#ffd54a;margin-top:10px;line-height:1.6}
 .hint{color:#a99fd8;font-size:13px;margin-top:12px}
+input{font:inherit;font-size:18px;text-align:center;color:#fff;background:#1c1438;border:3px solid #5b4a9e;border-radius:12px;padding:8px;width:180px;user-select:text;-webkit-user-select:text}
+#codeIn{text-transform:uppercase;letter-spacing:5px;width:150px}
+.code{font-size:44px;font-weight:bold;letter-spacing:10px;color:#7df0ff}
+.who{background:#2c2158;border-radius:12px;padding:10px 14px;min-width:150px}.who small{display:block;color:#bfb4f0}
 #tools{position:fixed;top:8px;left:8px;display:flex;gap:6px;z-index:3}
 #tools button{padding:6px 10px;border-width:2px;font-size:13px;background:#2c2158cc}
 @media(max-width:600px){
@@ -53,7 +57,8 @@ button.big{background:#3fbf5a;border-color:#8cf09f;font-size:24px;font-weight:bo
  <h3>Choose your Blockling</h3><div class="row" id="blooks"></div>
  <h3>Choose a map</h3><div class="row" id="maps"></div>
  <h3>Difficulty</h3><div class="row" id="diffs"></div>
- <button class="big" id="startBtn">START BRAWL</button>
+ <div class="row" style="align-items:flex-end"><button class="big" id="startBtn">START BRAWL</button>
+ <button class="big" id="onlineBtn" style="background:#3d8fe0;border-color:#9fd0ff;box-shadow:0 5px 0 #235a94">ONLINE PVP</button></div>
  <div class="best" id="menuBest"></div>
  <div class="hint">Move with WASD / arrows, or hold and drag. Weapons fire by themselves. P or Esc pauses, M mutes.</div>
 </div></div>
@@ -76,11 +81,44 @@ button.big{background:#3fbf5a;border-color:#8cf09f;font-size:24px;font-weight:bo
  <button id="menuBtn" style="margin-top:14px">Main menu</button>
 </div></div>
 
+<div class="screen" id="online"><div class="panel">
+ <h2>Online PvP</h2>
+ <div class="best" id="buildInfo"></div>
+ <h3>Your name</h3><input id="nameIn" maxlength="12" autocomplete="off">
+ <h3>Make a server</h3><div class="row"><button id="makePub">Create public server</button><button id="makePriv">Create private server</button></div>
+ <h3>Join with a server code</h3><div class="row"><input id="codeIn" maxlength="5" autocomplete="off" placeholder="CODE"><button id="joinBtn">Join</button></div>
+ <h3>Public servers</h3><div class="row" id="servers"></div>
+ <div class="best" id="netMsg"></div>
+ <button id="onlineBack" style="margin-top:14px">Back</button>
+</div></div>
+
+<div class="screen" id="lobby"><div class="panel">
+ <h2 id="lobbyTitle"></h2><div class="code" id="lobbyCode"></div>
+ <h3>Players</h3><div class="row" id="lobbyList"></div>
+ <h3>Map</h3><div class="row" id="lobbyMaps"></div>
+ <button class="big" id="matchBtn">Start match</button>
+ <div class="best" id="lobbyMsg"></div>
+ <button id="leaveBtn" style="margin-top:14px">Leave server</button>
+</div></div>
+
+<div class="screen" id="result"><div class="panel">
+ <h2 id="resultTitle"></h2><div class="best" id="resultInfo"></div>
+ <button class="big" id="lobbyBtn">Back to lobby</button><br><button id="leave2" style="margin-top:14px">Leave server</button>
+</div></div>
+
+<div class="screen" id="quitNet"><div class="panel">
+ <h2>Leave the match?</h2><div class="best">The match keeps running while this is open.</div>
+ <div class="row"><button class="big" id="stayBtn">Keep fighting</button><button class="big" id="leave3" style="background:#b8445c;border-color:#ff9aab;box-shadow:0 5px 0 #6e2234">Leave</button></div>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
 const cv=$("game"),g=cv.getContext("2d");
-const TAU=Math.PI*2, ARENA=3200;
+const TAU=Math.PI*2;
+let ARENA=3200;
+const NET={match:false,host:false}; /* filled in by the online script */
 const rand=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const pick=a=>a[Math.random()*a.length|0];
@@ -290,7 +328,7 @@ const pSpeed=()=>190*(1+L("speed")*.06+S.boost.spd*.05);
 const magnetR=()=>80+L("magnet")*22;
 
 /* ---------- screens ---------- */
-function show(id){["menu","choose","pause","over"].forEach(n=>$(n).classList.toggle("on",n===id));$("pauseBtn").hidden=!(state==="play")}
+function show(id){["menu","choose","pause","over","online","lobby","result","quitNet"].forEach(n=>$(n).classList.toggle("on",n===id));$("pauseBtn").hidden=!(state==="play")}
 
 function buildMenu(){
   BLOOKS.forEach((b,i)=>{
@@ -314,7 +352,7 @@ function showMenuBest(){
   const b=store.get(bestKey(),null);
   $("menuBest").textContent=b?"Best here: level "+b.level+", "+fmt(b.time)+", "+b.kills+" monsters":"No record on this map and difficulty yet.";
 }
-function toMenu(){state="menu";S=null;show("menu");showMenuBest()}
+function toMenu(){if(state==="paused")saveBuild();state="menu";S=null;show("menu");showMenuBest()}
 
 function startRun(){
   initAudio();newRun();
@@ -386,7 +424,17 @@ function levelUp(){
   S.pending--;S.level++;sfx("level");
   openCards("Level "+S.level+"! Choose an upgrade",rollChoices(),"levelup");
 }
+/* the build from your best run (highest level, then longest) is what you fight with online */
+const BUILD_KEY="bb_build";
+function saveBuild(){
+  if(!S||NET.match||!S.order.length)return;
+  const old=store.get(BUILD_KEY,null);
+  if(old&&(old.level>S.level||(old.level===S.level&&old.time>=Math.floor(S.t))))return;
+  store.set(BUILD_KEY,{level:S.level,time:Math.floor(S.t),lv:S.lv,order:S.order,evo:EVOS.filter(e=>S.evo[e.a]).map(e=>e.a),boost:S.boost,max:S.p.max,blook:sel.blook});
+}
 function gameOver(){
+  if(NET.match){netDie();return}
+  saveBuild();
   state="over";drag.on=false;sfx("over");
   const key=bestKey(),old=store.get(key,{level:0,time:0,kills:0});
   const now={level:S.level,time:Math.floor(S.t),kills:S.kills};
@@ -398,6 +446,7 @@ function gameOver(){
   show("over");
 }
 function setPause(p){
+  if(NET.match){if(state==="play"||state==="quitNet"){state=p?"quitNet":"play";drag.on=false;show(p?"quitNet":null)}return}
   if(p&&state==="play"){state="paused";drag.on=false;show("pause")}
   else if(!p&&state==="paused"){state="play";show(null)}
 }
@@ -467,6 +516,7 @@ function director(dt){
 function hurtEnemy(e,dmg,kx=0,ky=0,crit=false){
   if(e.dead)return;
   dmg*=dmgMul()*rand(.9,1.1);
+  if(NET.match&&netHit(e,dmg,crit))return;
   e.hp-=dmg;e.flash=.1;
   const k=e.t.boss?.12:1;e.kx+=kx*k;e.ky+=ky*k;
   if(S.nums.length<90)S.nums.push({x:e.x+rand(-8,8),y:e.y-e.r,v:Math.round(dmg),life:.7,crit});
@@ -481,7 +531,9 @@ function burst(x,y,col,n){
   for(let i=0;i<n&&S.parts.length<250;i++){const a=rand(0,TAU),s=rand(40,190);S.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(.25,.6),col,r:rand(2,5)})}
 }
 function killEnemy(e){
-  e.dead=true;S.kills++;
+  e.dead=true;
+  if(NET.match){netKill(e);return}
+  S.kills++;
   const M=MAPS[sel.map],raw=e.t.xp*M.xp*(1+minutes()*.08),xp=Math.floor(raw)+(Math.random()<raw%1?1:0);
   burst(e.x,e.y,e.t.col,e.t.boss?50:6);
   if(e.t.boss){
@@ -496,14 +548,14 @@ function killEnemy(e){
   }
 }
 function hurtPlayer(d){
-  const p=S.p;if(p.inv>0||state!=="play")return;
+  const p=S.p;if(p.inv>0||p.dead||(state!=="play"&&!NET.match))return;
   p.hp-=d;p.inv=.55;S.shake=Math.max(S.shake,6);sfx("hurt");
   if(p.hp<=0){p.hp=0;gameOver()}
 }
 function updateEnemies(dt){
-  const p=S.p;
   for(const e of S.enemies){
-    if(e.dead)continue;
+    if(e.dead||e.pl)continue;
+    const p=NET.match?netTarget(e):S.p;
     e.flash-=dt;e.orbCd-=dt;
     const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;
     let sp=e.spd*(e.slow||1);e.slow=0;
@@ -532,12 +584,13 @@ function updateEnemies(dt){
       });
     }
     e.x=clamp(e.x,0,ARENA);e.y=clamp(e.y,0,ARENA);
-    if(d<e.r+p.r-4)hurtPlayer(e.dmg);
-    if(state!=="play")return;
+    if(!S.p.dead&&Math.hypot(S.p.x-e.x,S.p.y-e.y)<e.r+S.p.r-4)hurtPlayer(e.dmg);
+    if(state!=="play"&&!NET.match)return;
   }
 }
 function fire(e,a,dmg){
   if(S.foeShots.length>200)return;
+  if(NET.match)netShot(e,a,dmg);
   S.foeShots.push({x:e.x,y:e.y,vx:Math.cos(a)*230,vy:Math.sin(a)*230,r:8,dmg,life:4,col:e.t.ranged});
 }
 
@@ -690,15 +743,17 @@ function moveDir(){
   }
   return[0,0,0];
 }
-function update(dt){
-  const p=S.p;
-  S.t+=dt;p.inv-=dt;
-  const[mx,my,m]=moveDir();
+function movePlayer(dt){
+  const p=S.p,[mx,my,m]=moveDir();
   if(m){p.fx=mx;p.fy=my;p.walk+=dt*12;p.x=clamp(p.x+mx*m*pSpeed()*dt,20,ARENA-20);p.y=clamp(p.y+my*m*pSpeed()*dt,20,ARENA-20)}
   const vw=W/ZOOM,vh=H/ZOOM;
   S.cam.x=vw>=ARENA?ARENA/2:clamp(p.x,vw/2,ARENA-vw/2);
   S.cam.y=vh>=ARENA?ARENA/2:clamp(p.y,vh/2,ARENA-vh/2);
-
+}
+function update(dt){
+  const p=S.p;
+  S.t+=dt;p.inv-=dt;
+  movePlayer(dt);
   director(dt);buildGrid();
   updateEnemies(dt);if(state!=="play")return;
   buildGrid();updateWeapons(dt);updateShots(dt);if(state!=="play")return;
@@ -723,6 +778,7 @@ function update(dt){
   if(S.pending>0)levelUp();
 }
 function updateFx(dt){
+  if(!S)return; /* a match can end partway through a frame */
   S.shake=Math.max(0,S.shake-dt*30);S.bannerT-=dt;
   for(const n of S.nums){n.life-=dt;n.y-=40*dt}
   for(const q of S.parts){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt}
@@ -809,7 +865,7 @@ function render(){
     g.restore();
   }
   for(const e of S.enemies){
-    if(!vis(e.x,e.y,120))continue;
+    if(e.pl||!vis(e.x,e.y,120))continue;
     const sp=SPR[e.type],bob=Math.sin(S.t*9+e.id)*2;
     g.fillStyle="rgba(0,0,0,.18)";g.beginPath();g.ellipse(e.x,e.y+e.r,e.r,e.r*.34,0,0,TAU);g.fill();
     g.drawImage(e.flash>0?sp.white:sp.img,e.x-sp.s/2,e.y-sp.s/2+bob,sp.s,sp.s);
@@ -820,13 +876,16 @@ function render(){
     }
     if(e.t.boss){const y=e.y-e.r-42;g.fillStyle="#2b1030";g.fillRect(e.x-55,y,110,10);g.fillStyle="#ff4f6d";g.fillRect(e.x-53,y+2,106*Math.max(0,e.hp/e.max),6)}
   }
+  if(NET.match)netDraw(vis);
   /* player */
+  if(!S.p.dead){
   const bob=Math.abs(Math.sin(p.walk))*3;
   g.fillStyle="rgba(0,0,0,.25)";g.beginPath();g.ellipse(p.x,p.y+19,18,6,0,0,TAU);g.fill();
   g.save();g.translate(p.x,p.y-bob);g.globalAlpha=p.inv>0&&Math.floor(p.inv*16)%2?.4:1;drawBlook(g,BLOOKS[sel.blook],34);g.restore();
   circ(g,p.x+p.fx*30,p.y+p.fy*30,3,"rgba(255,255,255,.7)");
   rr(g,p.x-23,p.y+27,46,8,4);g.fillStyle="#2b1030";g.fill();
   g.fillStyle="#3fe06a";g.fillRect(p.x-21,p.y+29,42*p.hp/p.max,4);
+  }
 
   for(const o of orbList()){
     if(o.shell){g.save();g.translate(o.x,o.y);g.rotate(S.orbAng*3);drawIcon(g,"shell",o.r*2.6);g.restore()}
@@ -849,6 +908,7 @@ function text(t,x,y,size,col,align="left"){
   g.font="bold "+size+"px Trebuchet MS, sans-serif";g.textAlign=align;g.lineWidth=4;g.lineJoin="round";g.strokeStyle="#1c1236";g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y);
 }
 function drawHUD(v){
+  if(NET.match){netHUD(v);return}
   text(fmt(S.t),W-12,32,26,"#fff","right");
   text(DIFFS[sel.diff].name,W-12,52,14,sel.diff==="hard"?"#ff7b8d":"#8dffa6","right");
   text("Crystals "+S.crystals,W-12,72,13,"#8fd3ff","right");
@@ -858,7 +918,11 @@ function drawHUD(v){
   g.fillStyle="#1c1236";g.fillRect(0,by,W,24);
   g.fillStyle="#35a7ff";g.fillRect(0,by+3,W*Math.min(1,S.xp/S.need),18);
   text("Level "+S.level,W/2,by+17,14,"#fff","center");
-  /* equipped icons */
+  drawIcons(by);
+  drawArrows(v);
+  if(S.bannerT>0){g.globalAlpha=Math.min(1,S.bannerT);text(S.banner,W/2,Math.max(100,H*.18),Math.min(30,W/15),"#ffd54a","center");g.globalAlpha=1}
+}
+function drawIcons(by){
   const size=W<600?30:38,per=Math.max(4,Math.floor((W*(W<600?.95:.6))/(size+4))),rows=Math.ceil(S.order.length/per);
   S.order.forEach((id,i)=>{
     const x=8+(i%per)*(size+4),y=by-8-(rows-Math.floor(i/per))*(size+4),n=L(id);
@@ -867,7 +931,8 @@ function drawHUD(v){
     g.save();g.translate(x+size/2,y+size/2-2);drawIcon(g,id,size*.7);g.restore();
     text(n,x+size-2,y+size-1,11,n>10?"#ffd54a":"#fff","right");
   });
-  /* boss arrows */
+}
+function drawArrows(v){
   for(const e of S.enemies){
     if(!e.t.boss)continue;
     const sx=(e.x-v.x)*ZOOM,sy=(e.y-v.y)*ZOOM;
@@ -875,19 +940,22 @@ function drawHUD(v){
     const a=Math.atan2(sy-H/2,sx-W/2);
     g.save();g.translate(clamp(sx,26,W-26),clamp(sy,110,H-90));g.rotate(a);poly(g,[[18,0],[-10,-13],[-10,13]],"#ff4f6d");g.restore();
   }
-  if(S.bannerT>0){g.globalAlpha=Math.min(1,S.bannerT);text(S.banner,W/2,Math.max(100,H*.18),Math.min(30,W/15),"#ffd54a","center");g.globalAlpha=1}
 }
 
 let last=performance.now();
 function frame(now){
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
-  if(S){if(state==="play")update(dt);if(state!=="paused")updateFx(dt)}
+  if(S){
+    if(NET.match){if(state==="play"||state==="quitNet"){netUpdate(dt);updateFx(dt)}}
+    else{if(state==="play")update(dt);if(state!=="paused")updateFx(dt)}
+  }
   render();
   requestAnimationFrame(frame);
 }
 
 /* ---------- input ---------- */
 addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT")return;
   if(e.code.startsWith("Arrow")||e.code==="Space")e.preventDefault();
   keys[e.code]=true;
   if(e.repeat)return;
@@ -897,6 +965,7 @@ addEventListener("keydown",e=>{
   if(n!==undefined)chooseCard(n);
 });
 addEventListener("keyup",e=>keys[e.code]=false);
+addEventListener("pagehide",()=>{if(state==="play"||state==="paused"||state==="levelup")saveBuild()});
 addEventListener("blur",()=>{for(const k in keys)keys[k]=false;drag.on=false});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)setPause(true)});
 cv.addEventListener("pointerdown",e=>{initAudio();if(state!=="play")return;drag.on=true;drag.id=e.pointerId;drag.x=e.clientX;drag.y=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
@@ -914,6 +983,409 @@ $("quitBtn").onclick=toMenu;
 $("pauseBtn").onclick=()=>setPause(true);
 $("muteBtn").onclick=()=>{initAudio();setMute(!muted)};
 setMute(muted);buildMenu();show("menu");requestAnimationFrame(frame);
+</script>
+<script>
+"use strict";
+/* ================= ONLINE PVP (Supabase Realtime: Broadcast + Presence, no tables needed) =================
+   The server's creator is the host and runs the monsters. Each player runs their own movement, weapons and
+   health, and sends one message per tick. All channel names start with "bb-". */
+const SB_URL="https://jxirgdjsarzijdozhocz.supabase.co",SB_KEY="sb_publishable_j1CcIe4Eq_1V_bFURZGwOw_qxnXdWcq";
+const MAXP=4,PVP_ARENA=1600,MAX_MONSTERS=40;
+const TYPES=Object.keys(ETYPES);
+const STARTER_BUILD={level:5,time:0,lv:{arrows:3,orbs:3,energy:2},order:["arrows","orbs","energy"],evo:[],boost:{dmg:0,spd:0},max:100};
+let sbc=null,room=null,dir=null,myId=Math.random().toString(36).slice(2,9);
+const L_={players:new Map(),code:"",pub:false,map:"snow",playing:false,joined:0,token:0};
+
+const num=(v,d=0)=>typeof v==="number"&&isFinite(v)?v:d;
+const arr=v=>Array.isArray(v)?v:[];
+const myName=()=>($("nameIn").value.trim()||"Player").slice(0,12);
+const myBuild=()=>store.get(BUILD_KEY,null)||STARTER_BUILD;
+const netMsg=t=>{$("netMsg").textContent=t};
+function client(){
+  if(!window.supabase)return null;
+  return sbc||(sbc=window.supabase.createClient(SB_URL,SB_KEY,{realtime:{params:{eventsPerSecond:20}}}));
+}
+function subscribe(ch){
+  return new Promise(res=>{
+    let done=false;const end=v=>{if(!done){done=true;clearTimeout(t);res(v)}},t=setTimeout(()=>end(false),9000);
+    ch.subscribe(st=>{if(st==="SUBSCRIBED")end(true);else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT"||st==="CLOSED")end(false)});
+  });
+}
+const send=(event,payload)=>{if(room)room.send({type:"broadcast",event,payload})};
+
+/* ---------- server browser ---------- */
+function openOnline(msg=""){
+  initAudio();state="online";S=null;NET.match=false;ARENA=3200;show("online");netMsg(msg);
+  const b=store.get(BUILD_KEY,null);
+  $("buildInfo").textContent=b?"You fight with your best run: level "+b.level+" ("+b.order.map(id=>ITEMS[id].name).join(", ")+")":"No best run saved yet, so you get a starter kit. Finish a solo run to bring your own build.";
+  $("nameIn").value=$("nameIn").value||store.get("bb_name","")||BLOOKS[sel.blook].name;
+  watchServers();
+}
+async function watchServers(){
+  const sb=client();
+  if(!sb){netMsg("Online play could not load. Check your internet connection and reload the page.");return}
+  if(dir){drawServers();return}
+  $("servers").textContent="Looking for servers…";
+  const ch=sb.channel("bb-public",{config:{presence:{key:myId}}});dir=ch;
+  ch.on("presence",{event:"sync"},drawServers);
+  const ok=await subscribe(ch);
+  if(dir!==ch)return;
+  if(!ok){netMsg("Could not connect to Supabase. Open the game from your own website or as a downloaded file, and check the project is not paused.");$("servers").textContent="";closeDir();return}
+  drawServers();trackRoom();
+}
+function closeDir(){if(dir){const c=dir;dir=null;sbc.removeChannel(c)}}
+function drawServers(){
+  if(state!=="online"||!dir)return;
+  const box=$("servers");box.innerHTML="";
+  const list=Object.values(dir.presenceState()).map(a=>a[a.length-1]).filter(r=>r&&/^[A-Z0-9]{5}$/.test(r.code)&&MAPS[r.map]);
+  if(!list.length){box.textContent="No public servers right now. Create one!";return}
+  for(const r of list){
+    const b=document.createElement("button");b.className="opt";
+    b.append(String(r.name).slice(0,12)+"'s server");
+    const i=document.createElement("small");i.textContent=num(r.n,1)+"/"+MAXP+" players · "+MAPS[r.map].name+(r.playing?" · in a match":"");b.append(i);
+    b.onclick=()=>joinRoom(r.code,false,false);box.append(b);
+  }
+}
+function trackRoom(){ /* hosts of public servers list themselves */
+  if(dir&&room&&NET.host&&L_.pub)dir.track({code:L_.code,name:myName(),n:L_.players.size||1,map:L_.map,playing:L_.playing});
+}
+
+/* ---------- lobby ---------- */
+const newCode=()=>Array.from({length:5},()=>pick("ABCDEFGHJKMNPQRSTUVWXYZ23456789")).join("");
+let busy=false;
+async function joinRoom(code,create,pub){
+  if(busy)return;
+  const sb=client();
+  if(!sb){netMsg("Online play could not load. Check your internet connection and reload the page.");return}
+  code=String(code).toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(code.length!==5){netMsg("Type the 5 character server code first.");return}
+  busy=true;netMsg("Connecting…");store.set("bb_name",myName());
+  const token=++L_.token;
+  const ch=sb.channel("bb-room-"+code,{config:{broadcast:{self:false},presence:{key:myId}}});
+  ch.on("presence",{event:"sync"},()=>{if(room===ch)onPresence()});
+  ch.on("broadcast",{event:"start"},m=>{if(room===ch)startMatch(m.payload)});
+  ch.on("broadcast",{event:"t"},m=>{if(room===ch)onTick(m.payload)});
+  ch.on("broadcast",{event:"end"},m=>{if(room===ch)endMatch(m.payload)});
+  const ok=await subscribe(ch);
+  const hostSeen=()=>Object.values(ch.presenceState()).some(a=>a[a.length-1].host);
+  if(ok&&!create)for(let i=0;i<30&&!hostSeen();i++)await new Promise(r=>setTimeout(r,100)); /* wait for the player list */
+  const fail=t=>{busy=false;sb.removeChannel(ch);if(state==="online")netMsg(t)};
+  if(token!==L_.token||state!=="online")return fail("");
+  if(!ok)return fail("Could not connect to Supabase. Check your internet connection and that the project is not paused.");
+  if(!create){
+    const here=Object.values(ch.presenceState()).map(a=>a[a.length-1]);
+    if(!here.some(p=>p.host))return fail("No server found with code "+code+".");
+    if(here.length>=MAXP)return fail("That server is full.");
+  }
+  busy=false;room=ch;NET.host=create;L_.code=code;L_.pub=pub;L_.playing=false;L_.map=sel.map;L_.joined=Date.now();L_.players=new Map();
+  state="lobby";show("lobby");netMsg("");
+  await trackMe();
+}
+function trackMe(){
+  if(!room)return;
+  return room.track({id:myId,name:myName(),blook:sel.blook,level:myBuild().level,host:NET.host,joined:L_.joined,pub:L_.pub,map:L_.map,playing:L_.playing});
+}
+function onPresence(){
+  const m=new Map();
+  Object.values(room.presenceState()).forEach(a=>{const p=a[a.length-1];if(p&&p.id)m.set(p.id,p)});
+  L_.players=m;
+  if(!m.has(myId))return;
+  const host=[...m.values()].find(p=>p.host);
+  if(!host){leaveRoom();openOnline("The host left, so the server closed.");return}
+  if(!NET.host){
+    L_.map=MAPS[host.map]?host.map:"snow";L_.pub=!!host.pub;L_.playing=!!host.playing;
+    const order=[...m.values()].sort((a,b)=>(b.host-a.host)||a.joined-b.joined);
+    if(order.findIndex(p=>p.id===myId)>=MAXP){leaveRoom();openOnline("That server is full.");return}
+  }
+  if(NET.match&&NET.players){for(const q of NET.players.values())if(!m.has(q.id))q.dead=true}
+  drawLobby();trackRoom();
+}
+function drawLobby(){
+  $("lobbyTitle").textContent=(L_.pub?"Public":"Private")+" server";
+  $("lobbyCode").textContent=L_.code;
+  const box=$("lobbyList");box.innerHTML="";
+  for(const p of L_.players.values()){
+    const d=document.createElement("div");d.className="who";d.textContent=String(p.name).slice(0,12)+(p.id===myId?" (you)":"");
+    const i=document.createElement("small");i.textContent=(p.host?"Host · ":"")+"build level "+num(p.level,1);d.append(i);box.append(d);
+  }
+  const maps=$("lobbyMaps");maps.innerHTML="";
+  for(const k in MAPS){
+    const b=document.createElement("button");b.className="opt"+(k===L_.map?" sel":"");b.textContent=MAPS[k].name;b.disabled=!NET.host;
+    b.onclick=()=>{L_.map=k;trackMe();drawLobby()};maps.append(b);
+  }
+  const n=L_.players.size;
+  $("matchBtn").hidden=!NET.host;$("matchBtn").disabled=n<2;$("matchBtn").style.opacity=n<2?.5:1;
+  $("lobbyMsg").textContent=L_.playing&&!NET.host?"A match is in progress. You're in the next one.":n<2?"Share the code and wait for another player.":NET.host?"Ready when you are. Keep this tab open while hosting.":"Waiting for the host to start.";
+}
+function leaveRoom(){
+  L_.token++;busy=false;
+  if(room){const c=room;room=null;sbc.removeChannel(c)}
+  if(dir&&NET.host)dir.untrack();
+  NET.match=false;NET.host=false;NET.players=null;S=null;ARENA=3200;L_.playing=false;
+}
+
+/* ---------- match ---------- */
+function loadBuild(b){
+  const p=S.p;
+  S.level=num(b.level,1);S.boost={dmg:num(b.boost&&b.boost.dmg),spd:num(b.boost&&b.boost.spd)};
+  for(const id of arr(b.order))if(ITEMS[id]){S.order.push(id);S.lv[id]=clamp(num(b.lv[id],1),1,11);S.cd[id]=.5}
+  for(const a of arr(b.evo)){const e=EVOS.find(e=>e.a===a);if(e&&S.lv[a]){S.evo[a]=e;if(ITEMS[e.b].w)S.evo[e.b]="absorbed"}}
+  p.max=p.hp=250+Math.round(Math.min(300,Math.max(0,num(b.max,100)-100))*.5);
+}
+function hostStart(){
+  if(!NET.host||L_.players.size<2||NET.match)return;
+  const msg={round:Math.random().toString(36).slice(2,8),map:L_.map,ids:[...L_.players.keys()].slice(0,MAXP)};
+  send("start",msg);startMatch(msg);
+}
+function startMatch(m){
+  if(!m||!arr(m.ids).includes(myId)||!MAPS[m.map])return;
+  initAudio();sel.map=m.map;ARENA=PVP_ARENA;newRun();loadBuild(myBuild());
+  const spots=[[300,300],[1300,1300],[1300,300],[300,1300]];
+  const players=new Map();
+  m.ids.forEach((id,i)=>{
+    const info=L_.players.get(id)||{},[x,y]=spots[i%4];
+    if(id===myId){S.p.x=S.cam.x=x;S.p.y=S.cam.y=y;return}
+    players.set(id,{id,pl:id,uid:-(i+1),name:String(info.name||"Player").slice(0,12),blook:BLOOKS[num(info.blook)]?num(info.blook):0,
+      x,y,tx:x,ty:y,hp:1,max:1,dead:false,r:17,flash:0,orbCd:0,orbs:[],shots:[],pud:[],ring:0,seen:performance.now()});
+  });
+  Object.assign(NET,{match:true,round:m.round,players,ids:m.ids,count:3,sendT:0,hits:{},mdmg:{},mons:new Map(),outShots:[],credits:[],guard:{},lastBy:null,deadBy:null,spawnT:0,boss:90,endAt:0,kos:0,hostSeen:performance.now()});
+  if(NET.host){L_.playing=true;trackMe()}
+  state="play";show(null);banner("Last one standing wins!");sfx("boss");
+}
+/* called from hurtEnemy. Returns true when the hit is handled here. */
+function netHit(e,dmg,crit){
+  if(e.pl){
+    if(!e.dead&&NET.count<=0){NET.hits[e.pl]=Math.max(NET.hits[e.pl]||0,Math.round(dmg));e.flash=.1;number(e,pvpDamage(dmg),crit)}
+    return true;
+  }
+  if(NET.host){e.by=myId;return false}
+  NET.mdmg[e.id]=(NET.mdmg[e.id]||0)+Math.round(dmg);e.flash=.1;number(e,Math.round(dmg),crit);sfx("hit");return true;
+}
+/* weapon damage is squashed so a maxed build is strong but can't one-shot anyone */
+const pvpDamage=raw=>Math.round(Math.min(16,3+Math.sqrt(Math.max(0,raw))*.9));
+function number(e,v,crit){
+  if(S.nums.length<60&&!(e.numAt>S.t-.25)){e.numAt=S.t;S.nums.push({x:e.x+rand(-8,8),y:e.y-e.r,v,life:.7,crit})}
+}
+function netKill(e){ /* host only */
+  burst(e.x,e.y,e.t.col,e.t.boss?40:6);
+  if(e.t.boss){banner(e.t.boss+" defeated!");S.shake=18;sfx("boom")}
+  credit(e.by,e.t.boss?60:3);
+}
+function credit(id,heal){
+  if(id===myId)reward(heal);else if(id)NET.credits.push([id,heal]);
+}
+function reward(heal){
+  S.kills++;
+  if(!S.p.dead)S.p.hp=Math.min(S.p.max,S.p.hp+heal);
+}
+function netTarget(e){
+  let best=S.p.dead?null:S.p,bd=best?Math.hypot(best.x-e.x,best.y-e.y):1e9;
+  for(const q of NET.players.values()){if(q.dead)continue;const d=Math.hypot(q.x-e.x,q.y-e.y);if(d<bd){bd=d;best=q}}
+  return best||S.p;
+}
+function netShot(e,a,dmg){if(NET.host&&NET.outShots.length<60)NET.outShots.push([Math.round(e.x),Math.round(e.y),+a.toFixed(2),Math.round(dmg),e.t.boss?1:0])}
+function netDie(){
+  const p=S.p;p.dead=true;p.hp=0;NET.deadBy=NET.lastBy;NET.sendT=0;S.shake=14;sfx("over");
+  burst(p.x,p.y,BLOOKS[sel.blook].body,30);S.shots=[];S.puddles=[];
+  banner("You're out! Spectating…");S.bannerT=4;
+}
+
+/* host: monsters */
+function hostSpawn(type,boss){
+  const t=ETYPES[type],M=MAPS[sel.map],alive=[...NET.players.values(),S.p].filter(q=>!q.dead);
+  if(!alive.length)return;
+  let x,y;
+  for(let i=0;i<12;i++){
+    const near_=pick(alive),a=rand(0,TAU),d=rand(480,700);x=clamp(near_.x+Math.cos(a)*d,20,ARENA-20);y=clamp(near_.y+Math.sin(a)*d,20,ARENA-20);
+    if(alive.every(q=>Math.hypot(q.x-x,q.y-y)>330))break;
+  }
+  const hp=boss?1500*(1+S.t/120):t.hp*(1+S.t/60);
+  S.enemies.push({id:uidN++,type,t,x,y,r:t.r,hp,max:hp,spd:t.spd*M.spd*rand(.9,1.1),dmg:t.dmg*.7*(1+S.t/150),
+    flash:0,kx:0,ky:0,slow:0,orbCd:0,shoot:rand(2,4),aim:0,ang:0,dead:false});
+}
+function hostDirector(dt){
+  const M=MAPS[sel.map];
+  NET.spawnT-=dt;
+  const want=Math.min(MAX_MONSTERS,8+Math.floor(S.t/6));
+  if(NET.spawnT<=0&&S.enemies.length<want){
+    NET.spawnT=.35;const r=Math.random();
+    hostSpawn(S.t>40&&r<.07?M.ranged:r<.3?M.swarm:pick(M.melee));
+  }
+  if(S.t>=NET.boss){NET.boss+=75;hostSpawn(M.boss,true);banner(ETYPES[M.boss].boss+" approaches!");sfx("boss")}
+}
+
+function netUpdate(dt){
+  const p=S.p,now=performance.now();
+  if(NET.count>0){NET.count-=dt;p.inv=Math.max(p.inv,.3)}else S.t+=dt;
+  p.inv-=dt;
+  if(!p.dead&&state==="play")movePlayer(dt);
+  if(p.dead){ /* follow a survivor */
+    const q=[...NET.players.values()].find(q=>!q.dead);
+    if(q){const vw=W/ZOOM,vh=H/ZOOM;S.cam.x=vw>=ARENA?ARENA/2:clamp(q.x,vw/2,ARENA-vw/2);S.cam.y=vh>=ARENA?ARENA/2:clamp(q.y,vh/2,ARENA-vh/2)}
+  }
+  for(const q of NET.players.values()){
+    const k=Math.min(1,dt*12);q.x+=(q.tx-q.x)*k;q.y+=(q.ty-q.y)*k;q.flash-=dt;q.orbCd-=dt;q.ring-=dt;
+    for(const s of q.shots){s[1]+=s[3]*dt;s[2]+=s[4]*dt}
+  }
+  if(NET.host){
+    if(NET.count<=0){hostDirector(dt);buildGrid();updateEnemies(dt)}
+  }else{
+    for(const e of NET.mons.values()){const k=Math.min(1,dt*10);e.x+=(e.tx-e.x)*k;e.y+=(e.ty-e.y)*k;e.flash-=dt;e.orbCd-=dt;
+      if(!p.dead&&Math.hypot(p.x-e.x,p.y-e.y)<e.r+p.r-4)hurtPlayer(e.t.dmg*.7*(1+S.t/150))}
+    S.enemies=[...NET.mons.values()];
+  }
+  const monsters=S.enemies.filter(e=>!e.pl&&!e.dead);
+  if(!p.dead&&NET.count<=0){
+    /* other players join the target list, so every weapon works on them unchanged */
+    const rivals=[...NET.players.values()].filter(q=>!q.dead);
+    S.enemies=monsters.concat(rivals.map(q=>q.proxy=Object.assign(q.proxy||{pl:q.pl,id:q.uid,t:{},r:q.r,orbCd:0,flash:0,dead:false,kx:0,ky:0},{x:q.x,y:q.y})));
+    for(const q of rivals){q.proxy.orbCd-=dt}
+    buildGrid();updateWeapons(dt);updateShots(dt);
+    for(const q of rivals)if(q.proxy.flash>0){q.flash=q.proxy.flash;q.proxy.flash=0}
+  }else{ /* monster bullets still fly while spectating or counting down */
+    for(const f of S.foeShots){f.x+=f.vx*dt;f.y+=f.vy*dt;f.life-=dt}
+    S.foeShots=S.foeShots.filter(f=>f.life>0);
+  }
+  S.enemies=S.enemies.filter(e=>!e.pl&&!e.dead);
+  if(!NET.match)return;
+
+  NET.sendT-=dt;
+  if(NET.sendT<=0){
+    const n=NET.players.size+1;NET.sendT=1/(n<=2?10:n===3?8:6); /* keeps under Supabase free-tier message limits */
+    sendTick();
+  }
+  if(NET.host){
+    const alive=[...NET.players.values()].filter(q=>!q.dead).map(q=>q.id);
+    if(!p.dead)alive.push(myId);
+    for(const q of NET.players.values())if(now-q.seen>8000)q.dead=true;
+    if(alive.length<=1){ /* short grace period so a double knockout is a draw */
+      NET.endAt=NET.endAt||now+700;
+      if(now>NET.endAt){const w=alive[0]||null,msg={round:NET.round,winner:w,name:w?(w===myId?myName():NET.players.get(w).name):""};send("end",msg);endMatch(msg)}
+    }
+  }else if(now-NET.hostSeen>10000){leaveRoom();openOnline("Lost connection to the host.")}
+}
+function sendTick(){
+  const p=S.p,R=Math.round;
+  const m={f:myId,k:NET.round,x:R(p.x),y:R(p.y),hp:R(p.hp),max:p.max,d:p.dead?1:0,by:NET.deadBy,
+    o:p.dead?[]:orbList().map(o=>[R(o.x),R(o.y),R(o.r),o.shell]),
+    s:S.shots.slice(-24).map(s=>[s.kind,R(s.x),R(s.y),R(s.vx),R(s.vy),R(s.r)]),
+    q:S.puddles.slice(-6).map(q=>[R(q.x),R(q.y),R(q.r)]),
+    e:!p.dead&&L("energy")?R(energyRadius()):0,h:NET.hits,m:NET.mdmg};
+  if(NET.host){
+    m.T=+S.t.toFixed(2);
+    m.M=S.enemies.filter(e=>!e.pl&&!e.dead).map(e=>[e.id,TYPES.indexOf(e.type),R(e.x),R(e.y),Math.max(1,R(100*e.hp/e.max)),e.aim>0?+e.ang.toFixed(2):null]);
+    m.F=NET.outShots;m.C=NET.credits;NET.outShots=[];NET.credits=[];
+  }
+  send("t",m);NET.hits={};NET.mdmg={};
+}
+function onTick(m){
+  if(!NET.match||!m||m.k!==NET.round)return;
+  const q=NET.players.get(m.f);if(!q)return;
+  const fromHost=!!(L_.players.get(m.f)||{}).host;
+  q.seen=performance.now();q.tx=num(m.x,q.tx);q.ty=num(m.y,q.ty);q.hp=num(m.hp);q.max=num(m.max,1)||1;
+  if(m.d&&!q.dead){
+    q.dead=true;burst(q.x,q.y,BLOOKS[q.blook].body,30);
+    if(m.by===myId){NET.kos++;reward(40);banner("You knocked out "+q.name+"!")}else banner(q.name+" is out!");
+  }
+  q.orbs=arr(m.o).slice(0,20);q.shots=arr(m.s).slice(0,24);q.pud=arr(m.q).slice(0,6);q.e=num(m.e);
+  /* their hits on me */
+  const raw=m.h&&num(m.h[myId]);
+  if(raw&&!q.dead&&!S.p.dead&&NET.count<=0&&!(NET.guard[m.f]>S.t-.4)){
+    NET.guard[m.f]=S.t;const d=pvpDamage(raw),p=S.p;
+    p.hp-=d;S.shake=Math.max(S.shake,5);sfx("hurt");NET.lastBy=m.f;
+    S.nums.push({x:p.x+rand(-10,10),y:p.y-28,v:d,life:.7,crit:true});
+    if(p.hp<=0){netDie()}
+  }
+  if(NET.host){
+    for(const id in m.m||{}){
+      const e=S.enemies.find(e=>e.id===+id);if(!e||e.dead)continue;
+      e.hp-=Math.max(0,num(m.m[id]));e.flash=.1;e.by=m.f;if(e.hp<=0){e.dead=true;netKill(e)}
+    }
+  }else if(fromHost){
+    NET.hostSeen=performance.now();
+    if(Math.abs(S.t-num(m.T))>.4)S.t=num(m.T);
+    const next=new Map();
+    for(const a of arr(m.M)){
+      const [id,ti,x,y,hp,ang]=a,type=TYPES[ti],t=ETYPES[type];if(!t)continue;
+      let e=NET.mons.get(id);
+      if(!e){e={id,type,t,x,y,r:t.r,max:100,flash:0,orbCd:0,kx:0,ky:0,aim:0,ang:0,dead:false};if(t.boss){banner(t.boss+" approaches!");sfx("boss")}}
+      e.tx=x;e.ty=y;e.hp=hp;e.aim=ang===null?0:.5;e.ang=ang||0;next.set(id,e);
+    }
+    for(const [id,e] of NET.mons)if(!next.has(id)){burst(e.x,e.y,e.t.col,e.t.boss?40:6);if(e.t.boss){banner(e.t.boss+" defeated!");S.shake=18;sfx("boom")}}
+    NET.mons=next;
+    for(const f of arr(m.F)){
+      const [x,y,a,dmg,boss]=f;
+      S.foeShots.push({x,y,vx:Math.cos(a)*230,vy:Math.sin(a)*230,r:8,dmg,life:4,col:sel.map==="snow"?"#9fe8ff":"#ff8a4a"});
+    }
+    for(const [id,heal] of arr(m.C))if(id===myId)reward(num(heal));
+  }
+}
+function endMatch(m){
+  if(!NET.match||!m||m.round!==NET.round)return;
+  const won=m.winner===myId;
+  NET.match=false;state="result";sfx(won?"level":"over");
+  $("resultTitle").textContent=won?"YOU WIN!":m.winner?String(m.name).slice(0,12)+" wins":"Draw";
+  $("resultInfo").textContent="Survived "+fmt(S.t)+" · Knockouts "+NET.kos+" · Monsters "+Math.max(0,S.kills-NET.kos);
+  S=null;ARENA=3200;show("result");
+  if(NET.host){L_.playing=false;trackMe();trackRoom()}
+}
+
+/* ---------- drawing ---------- */
+function netDraw(vis){
+  for(const q of NET.players.values()){
+    if(q.dead)continue;
+    for(const a of q.pud){g.globalAlpha=.35;circ(g,a[0],a[1],a[2],"#d98a25")}
+    g.globalAlpha=1;
+    if(q.e){circ(g,q.x,q.y,q.e,"rgba(255,60,90,.14)");g.strokeStyle="#ff5d73";g.lineWidth=2.5;g.beginPath();g.arc(q.x,q.y,q.e,0,TAU);g.stroke()}
+    g.save();g.translate(q.x,q.y);drawBlook(g,BLOOKS[q.blook],34);
+    if(q.flash>0){rr(g,-17,-17,34,34,7);g.fillStyle="rgba(255,255,255,.7)";g.fill()}
+    g.restore();
+    text(q.name,q.x,q.y-31,13,"#ff9aab","center");
+    rr(g,q.x-23,q.y+27,46,8,4);g.fillStyle="#2b1030";g.fill();g.fillStyle="#ff4f6d";g.fillRect(q.x-21,q.y+29,42*clamp(q.hp/q.max,0,1),4);
+    for(const o of q.orbs){
+      if(o[3]){g.save();g.translate(o[0],o[1]);drawIcon(g,"shell",o[2]*2.6);g.restore()}else{circ(g,o[0],o[1],o[2],"#ff5d73");circ(g,o[0]-o[2]*.3,o[1]-o[2]*.3,o[2]*.3,"#fff")}
+    }
+    for(const a of q.shots)if(vis(a[1],a[2]))drawShot({kind:a[0],x:a[1],y:a[2],r:a[5],rot:a[0]==="arrow"||a[0]==="bee"?Math.atan2(a[4],a[3]):S.t*12});
+  }
+}
+function netHUD(v){
+  const alive=[...NET.players.values()].filter(q=>!q.dead).length+(S.p.dead?0:1);
+  text(fmt(S.t),W-12,32,26,"#fff","right");
+  text("Server "+L_.code,W-12,52,14,"#7df0ff","right");
+  text("Alive "+alive+"/"+NET.ids.length,W-12,72,13,"#8dffa6","right");
+  text("Knockouts "+NET.kos,W-12,90,13,"#ffd54a","right");
+  g.fillStyle="#1c1236";g.fillRect(0,H-24,W,24);
+  text("Build level "+S.level,W/2,H-7,14,"#fff","center");
+  drawIcons(H-24);drawArrows(v);
+  for(const q of NET.players.values()){ /* point at off-screen rivals */
+    if(q.dead)continue;
+    const sx=(q.x-v.x)*ZOOM,sy=(q.y-v.y)*ZOOM;
+    if(sx>0&&sx<W&&sy>0&&sy<H)continue;
+    g.save();g.translate(clamp(sx,26,W-26),clamp(sy,110,H-90));g.rotate(Math.atan2(sy-H/2,sx-W/2));poly(g,[[18,0],[-10,-13],[-10,13]],"#ff9aab");g.restore();
+  }
+  if(NET.count>0)text(Math.ceil(NET.count),W/2,H*.36,72,"#ffd54a","center");
+  if(S.bannerT>0){g.globalAlpha=Math.min(1,S.bannerT);text(S.banner,W/2,Math.max(100,H*.18),Math.min(30,W/15),"#ffd54a","center");g.globalAlpha=1}
+}
+
+/* browsers pause animation in hidden tabs; a worker timer keeps a match (and especially the host) running */
+try{
+  const w=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),50)"],{type:"text/javascript"})));
+  let prev=performance.now();
+  w.onmessage=()=>{const now=performance.now(),dt=Math.min(.1,(now-prev)/1000);prev=now;if(document.hidden&&NET.match){netUpdate(dt);if(S)updateFx(dt)}};
+}catch(e){}
+
+/* ---------- buttons ---------- */
+const toOnline=()=>{leaveRoom();openOnline()};
+$("onlineBtn").onclick=()=>openOnline();
+$("onlineBack").onclick=()=>{L_.token++;busy=false;closeDir();toMenu()};
+$("makePub").onclick=()=>joinRoom(newCode(),true,true);
+$("makePriv").onclick=()=>joinRoom(newCode(),true,false);
+$("joinBtn").onclick=()=>joinRoom($("codeIn").value,false,false);
+$("codeIn").addEventListener("keydown",e=>{if(e.key==="Enter")joinRoom($("codeIn").value,false,false)});
+$("matchBtn").onclick=hostStart;
+$("leaveBtn").onclick=toOnline;$("leave2").onclick=toOnline;$("leave3").onclick=toOnline;
+$("stayBtn").onclick=()=>setPause(false);
+$("lobbyBtn").onclick=()=>{state="lobby";show("lobby");drawLobby()};
 </script>
 </body>
 </html>
