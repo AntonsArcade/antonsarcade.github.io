@@ -1,8 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0715">
   <title>Anton's Arcade</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -12,53 +14,100 @@
       <img src="logo.jpg" alt="Anton's Arcade logo">
       <span>Anton's Arcade</span>
     </div>
+
     <nav>
-      <a href="index.html">Home</a>
+      <a href="index.html" class="active">Home</a>
       <a href="games.html">Games</a>
       <a href="idea-box.html">Idea Box</a>
-      <a href="https://youtube.com/@AntonsArcade-14" target="_blank" rel="noopener">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/4/42/YouTube_icon_%282013-2017%29.png" width="24" alt="YouTube">
+      <a href="https://youtube.com/@AntonsArcade-14"
+         target="_blank" rel="noopener">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/4/42/YouTube_icon_%282013-2017%29.png"
+             width="24" alt="YouTube">
       </a>
     </nav>
   </header>
 
   <main>
-    <div class="hero">
-      <img src="mascot.jpg" alt="Anton, deep in thought at his computer">
-      <h1>Play the games. Built by Anton.</h1>
-      <p>No ads. No chat. Just games — made by a kid, one brief at a time.</p>
-    </div>
+    <section class="hero">
+      <div class="hero-content">
+        <span class="hero-label">WELCOME TO ANTON'S ARCADE</span>
+        <h1>Play the games.<br><span>Built by Anton.</span></h1>
+        <p>No ads. No chat. Just games — made by a kid, one brief at a time.</p>
+        <a href="games.html" class="btn hero-btn">Explore the games</a>
+      </div>
 
-    <h2>Popular games</h2>
-    <div class="game-grid">
-      <a href="game-28/index.html" class="game-card">
-        <img src="game-28/game-28-thumb.png" alt="Game 28 thumbnail" class="thumb">
-        <h3>Inspired by Liam: Ride empire</h3>
-      </a>
+      <div class="hero-image">
+        <img src="mascot.jpg" alt="Anton, deep in thought at his computer">
+      </div>
+    </section>
 
-      <a href="game-fourteen/index.html" class="game-card">
-        <img src="game-fourteen/game-fourteen-thumb.png" alt="Game fourteen thumbnail" class="thumb">
-        <h3>Outlaw City</h3>
-        <p>You live in your car. Cruise the city lobbing bombs at people, cops and buildings.</p>
-      </a>
+    <section class="popular-section">
+      <div class="section-heading">
+        <div>
+          <span class="section-label">PLAYER FAVOURITES</span>
+          <h2>Popular games</h2>
+        </div>
+        <a href="games.html" class="view-all">View all games →</a>
+      </div>
 
-            <a href="game-37/index.html" class="game-card">
-  <img src="game-37/game-37-thumb.png" alt="Game 37 thumbnail" class="thumb">
-  <h3>Outlaw City 2</h3>
- </a> 
+      <div class="game-grid">
+        <a href="game-28/index.html" class="game-card">
+          <div class="thumb-wrap">
+            <img src="game-28/game-28-thumb.png"
+                 alt="Ride Empire thumbnail" class="thumb">
+          </div>
+          <div class="game-info">
+            <span class="game-tag">POPULAR</span>
+            <h3>Inspired by Liam: Ride Empire</h3>
+          </div>
+        </a>
 
-      <a href="games.html" class="game-card empty" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; font-weight: bold; font-size: 2.2rem; text-transform: uppercase; line-height: 1.2; box-sizing: border-box; padding: 10px;">
-        CLICK FOR MORE <br> GAMES
-      </a>
-    </div>
+        <a href="game-fourteen/index.html" class="game-card outlaw-card">
+          <div class="thumb-wrap">
+            <img src="game-fourteen/game-fourteen-thumb.png"
+                 alt="Outlaw City thumbnail" class="thumb">
+          </div>
+          <div class="game-info">
+            <span class="game-tag">FEATURED</span>
+            <h3>Outlaw City</h3>
+            <p>Explore the city in the original Outlaw City experience.</p>
+          </div>
+        </a>
 
-    <div class="box">
-      <h2>Got a game idea?</h2>
-      <p>Drop it in the idea box. Anton checks it when he's got time — no promises, no pressure.</p>
-      <a href="idea-box.html" class="btn">Suggest an idea</a>
-    </div>
+        <a href="game-37/index.html" class="game-card outlaw-card">
+          <div class="thumb-wrap">
+            <img src="game-37/game-37-thumb.png"
+                 alt="Outlaw City 2 thumbnail" class="thumb">
+          </div>
+          <div class="game-info">
+            <span class="game-tag">FEATURED</span>
+            <h3>Outlaw City 2</h3>
+            <p>Check out the next chapter of Outlaw City.</p>
+          </div>
+        </a>
+
+        <a href="games.html" class="game-card more-card">
+          <div class="more-icon">＋</div>
+          <h3>More games</h3>
+          <p>Discover the full collection.</p>
+          <span class="more-link">EXPLORE LIBRARY →</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="box">
+      <div class="box-content">
+        <span class="section-label">GOT AN IDEA?</span>
+        <h2>Help build the arcade.</h2>
+        <p>Got an idea for a new game or an update? Drop it in the Idea Box. Anton checks suggestions when he's got time.</p>
+        <a href="idea-box.html" class="btn">Suggest an idea →</a>
+      </div>
+      <div class="box-decoration">?</div>
+    </section>
   </main>
 
-  <footer>Anton's Arcade &mdash; built by a kid, made for everyone.</footer>
+  <footer>
+    <span>Anton's Arcade</span> — built by a kid, made for everyone.
+  </footer>
 </body>
 </html>
