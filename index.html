@@ -4,10 +4,468 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b0715">
+  <meta name="theme-color" content="#080914">
   <title>Anton's Arcade</title>
   <link rel="stylesheet" href="style.css">
+
+  <style>
+    :root {
+      --bg: #080914;
+      --panel: #111323;
+      --purple: #bd35ff;
+      --pink: #ff238f;
+      --cyan: #00d9ff;
+      --white: #ffffff;
+      --muted: #a5a8c3;
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse at 10% 10%, #45105b55, transparent 35%),
+        radial-gradient(ellipse at 90% 40%, #092e4b44, transparent 40%),
+        linear-gradient(145deg, #070811, #0c0c1b 55%, #10091b);
+      color: var(--white);
+    }
+
+    header {
+      background: rgba(8, 9, 22, 0.96);
+      border-bottom: 1px solid #bd35ff66;
+      box-shadow: 0 4px 25px #bd35ff22;
+    }
+
+    .brand span {
+      color: white;
+      text-shadow: 0 0 12px #bd35ff99;
+    }
+
+    nav a {
+      color: #d9d8ee;
+      transition: .2s;
+    }
+
+    nav a:hover,
+    nav a.active {
+      color: var(--cyan);
+      text-shadow: 0 0 12px var(--cyan);
+    }
+
+    main {
+      max-width: 1400px;
+      margin: auto;
+      padding: 35px 24px 70px;
+    }
+
+    /* HERO */
+
+    .hero {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 35px;
+      padding: 55px 45px;
+      min-height: 330px;
+      overflow: hidden;
+      border: 1px solid #bd35ff77;
+      border-radius: 22px;
+      background:
+        radial-gradient(ellipse at 85% 50%, #153e6655, transparent 45%),
+        linear-gradient(120deg, #17102b, #10172a 65%, #20102b);
+      box-shadow:
+        0 0 25px #bd35ff22,
+        inset 0 0 35px #bd35ff0c;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      border: 1px solid #00d9ff33;
+      border-radius: 50%;
+      right: 12%;
+      top: -100px;
+      box-shadow: 0 0 40px #00d9ff22;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+    }
+
+    .hero-label,
+    .section-label {
+      display: inline-block;
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+      text-shadow: 0 0 10px #00d9ff77;
+    }
+
+    .hero h1 {
+      color: white;
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 1.08;
+      margin: 0 0 17px;
+      text-shadow: 0 0 20px #bd35ff44;
+    }
+
+    .hero h1 span {
+      color: var(--pink);
+      text-shadow: 0 0 18px #ff238f88;
+    }
+
+    .hero p {
+      color: #c0bfd5;
+      line-height: 1.7;
+      max-width: 470px;
+      margin-bottom: 25px;
+    }
+
+    .hero-image {
+      position: relative;
+      z-index: 1;
+      flex: 0 1 38%;
+      text-align: center;
+    }
+
+    .hero-image img {
+      display: block;
+      width: 100%;
+      max-width: 360px;
+      max-height: 270px;
+      object-fit: contain;
+      margin: auto;
+      filter: drop-shadow(0 0 18px #bd35ff66);
+    }
+
+    /* BUTTONS */
+
+    .btn {
+      display: inline-block;
+      padding: 13px 23px;
+      border: 1px solid var(--pink);
+      border-radius: 9px;
+      background: linear-gradient(100deg, #a32bff, #ed258d);
+      color: white;
+      font-weight: bold;
+      text-decoration: none;
+      box-shadow: 0 0 16px #bd35ff55;
+      transition: .2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow:
+        0 0 12px #ff238f99,
+        0 0 25px #bd35ff77;
+    }
+
+    /* POPULAR GAMES */
+
+    .popular-section {
+      margin-top: 55px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 22px;
+    }
+
+    .section-heading h2 {
+      color: white;
+      font-size: 30px;
+      margin: 0;
+      text-shadow: 0 0 15px #bd35ff55;
+    }
+
+    .view-all {
+      color: var(--cyan);
+      text-decoration: none;
+      font-weight: bold;
+      transition: .2s;
+    }
+
+    .view-all:hover {
+      color: white;
+      text-shadow: 0 0 12px var(--cyan);
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .game-card {
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid #41406a;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #17172b, #101221);
+      color: white;
+      text-decoration: none;
+      box-shadow: 0 5px 18px #0008;
+      transition: transform .22s, border-color .22s, box-shadow .22s;
+    }
+
+    .game-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--cyan);
+      box-shadow:
+        0 0 12px #00d9ff66,
+        0 0 25px #bd35ff33;
+    }
+
+    .thumb-wrap {
+      overflow: hidden;
+    }
+
+    .game-card .thumb {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      transition: transform .3s;
+    }
+
+    .game-card:hover .thumb {
+      transform: scale(1.04);
+    }
+
+    .game-info {
+      padding: 15px;
+    }
+
+    .game-info h3 {
+      color: white;
+      font-size: 17px;
+      margin: 7px 0;
+    }
+
+    .game-info p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 7px 0 0;
+    }
+
+    .game-tag {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 5px;
+      background: linear-gradient(90deg, #9c2bff, #ed258d);
+      color: white;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      box-shadow: 0 0 10px #bd35ff55;
+    }
+
+    .outlaw-card {
+      border-color: #bd35ff88;
+    }
+
+    .outlaw-card:hover {
+      border-color: var(--pink);
+      box-shadow:
+        0 0 13px #ff238f77,
+        0 0 28px #bd35ff44;
+    }
+
+    /* MORE GAMES CARD */
+
+    .more-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at center, #44206b66, transparent 65%),
+        linear-gradient(145deg, #17132b, #101827);
+      border: 1px dashed #bd35ff99;
+    }
+
+    .more-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 65px;
+      height: 65px;
+      border-radius: 50%;
+      background: #bd35ff22;
+      border: 1px solid var(--purple);
+      color: var(--cyan);
+      font-size: 38px;
+      box-shadow: 0 0 20px #bd35ff55;
+      margin-bottom: 15px;
+    }
+
+    .more-card h3 {
+      color: white;
+      font-size: 21px;
+      margin: 0 0 8px;
+    }
+
+    .more-card p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .more-link {
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin-top: 12px;
+    }
+
+    /* IDEA BOX */
+
+    .box {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      overflow: hidden;
+      margin-top: 65px;
+      padding: 35px;
+      border: 1px solid #00d9ff66;
+      border-radius: 18px;
+      background:
+        radial-gradient(ellipse at 85% 50%, #103e5b55, transparent 45%),
+        linear-gradient(120deg, #17102b, #101a2a);
+      box-shadow: 0 0 22px #00d9ff16;
+    }
+
+    .box-content {
+      position: relative;
+      z-index: 1;
+      max-width: 650px;
+    }
+
+    .box h2 {
+      color: white;
+      font-size: 28px;
+      margin: 0 0 12px;
+      text-shadow: 0 0 14px #bd35ff55;
+    }
+
+    .box p {
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+
+    .box-decoration {
+      color: #00d9ff22;
+      font-size: 150px;
+      font-weight: 900;
+      line-height: 1;
+      text-shadow: 0 0 35px #00d9ff33;
+      user-select: none;
+    }
+
+    /* FOOTER */
+
+    footer {
+      margin-top: 35px;
+      padding: 30px 15px;
+      text-align: center;
+      color: #8589a8;
+      background: #080914;
+      border-top: 1px solid #bd35ff33;
+    }
+
+    footer span {
+      color: white;
+      font-weight: bold;
+      text-shadow: 0 0 10px #bd35ff77;
+    }
+
+    /* TABLET */
+
+    @media (max-width: 900px) {
+      .game-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .hero {
+        padding: 40px 30px;
+      }
+    }
+
+    /* MOBILE */
+
+    @media (max-width: 600px) {
+      main {
+        padding: 20px 14px 45px;
+      }
+
+      .hero {
+        flex-direction: column-reverse;
+        text-align: center;
+        padding: 30px 20px;
+        gap: 20px;
+      }
+
+      .hero-image img {
+        max-width: 220px;
+        max-height: 190px;
+      }
+
+      .hero p {
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .section-heading {
+        align-items: flex-start;
+      }
+
+      .section-heading h2 {
+        font-size: 25px;
+      }
+
+      .game-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .game-info {
+        padding: 11px;
+      }
+
+      .game-info h3 {
+        font-size: 14px;
+      }
+
+      .game-info p {
+        font-size: 12px;
+      }
+
+      .box {
+        padding: 24px 19px;
+      }
+
+      .box-decoration {
+        font-size: 75px;
+      }
+    }
+  </style>
 </head>
+
 <body>
   <header>
     <div class="brand">
