@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,7 +6,208 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Games — Anton's Arcade</title>
 <link rel="stylesheet" href="style.css">
+
+<style>
+:root {
+  --arcade-bg: #090d18;
+  --arcade-card: #141c2d;
+  --arcade-accent: #6c8cff;
+  --arcade-text: #f5f7ff;
+  --arcade-dim: #a0abc2;
+}
+
+body {
+  background: var(--arcade-bg);
+  color: var(--arcade-text);
+}
+
+main {
+  max-width: 1400px;
+  margin: auto;
+  padding: 30px 24px 70px;
+}
+
+h2 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: var(--arcade-dim);
+  margin-bottom: 25px;
+}
+
+.featured-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin: 20px 0 40px;
+}
+
+.featured-card {
+  display: block;
+  background: var(--arcade-card);
+  border: 1px solid #293650;
+  border-radius: 16px;
+  overflow: hidden;
+  color: white;
+  text-decoration: none;
+  transition: transform .2s, border-color .2s;
+}
+
+.featured-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--arcade-accent);
+}
+
+.featured-card img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+}
+
+.featured-info {
+  padding: 16px;
+}
+
+.featured-info h3 {
+  margin: 0 0 7px;
+  font-size: 21px;
+}
+
+.featured-info p {
+  color: var(--arcade-dim);
+  margin: 0;
+}
+
+.featured-label {
+  display: inline-block;
+  background: #263e80;
+  color: #cbd7ff;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+
+.search-area {
+  margin: 30px 0;
+}
+
+.search-area input {
+  width: 100%;
+  max-width: 600px;
+  padding: 16px 20px;
+  border: 1px solid #344361;
+  border-radius: 12px;
+  background: #141c2d;
+  color: white;
+  font-size: 16px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.search-area input:focus {
+  border-color: var(--arcade-accent);
+}
+
+.search-area input::placeholder {
+  color: #8793ad;
+}
+
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.game-card {
+  display: block;
+  background: var(--arcade-card);
+  border: 1px solid #253149;
+  border-radius: 13px;
+  overflow: hidden;
+  color: var(--arcade-text);
+  text-decoration: none;
+  transition: transform .2s, border-color .2s;
+  min-width: 0;
+}
+
+.game-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--arcade-accent);
+}
+
+.game-card .thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.game-card h3 {
+  font-size: 16px;
+  padding: 0 13px;
+  margin: 14px 0 7px;
+}
+
+.game-card p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--arcade-dim);
+  padding: 0 13px 15px;
+  margin: 0;
+}
+
+.no-results {
+  display: none;
+  color: var(--arcade-dim);
+  padding: 25px 0;
+}
+
+footer {
+  text-align: center;
+  color: var(--arcade-dim);
+  padding: 50px 10px 20px;
+}
+
+@media (max-width: 900px) {
+  .game-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  main {
+    padding: 22px 14px 50px;
+  }
+
+  .featured-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .game-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .game-card h3 {
+    font-size: 14px;
+    padding: 0 10px;
+  }
+
+  .game-card p {
+    font-size: 12px;
+    padding: 0 10px 12px;
+  }
+}
+</style>
 </head>
+
 <body>
 
 <header>
@@ -21,205 +223,315 @@
 </header>
 
 <main>
-  <h2>All games</h2>
-  <p style="color:var(--dim); margin-top:-12px; margin-bottom:30px; font-size:14px;">
-    Every game plays right in the browser — nothing to download.
+
+  <h2>Featured Games</h2>
+  <p class="subtitle">Explore the Outlaw City series.</p>
+
+  <div class="featured-grid">
+
+    <a href="game-fourteen/index.html" class="featured-card">
+      <img src="game-fourteen/game-fourteen-thumb.png"
+           alt="Outlaw City thumbnail">
+      <div class="featured-info">
+        <span class="featured-label">FEATURED GAME</span>
+        <h3>Outlaw City</h3>
+        <p>You live in your car. Cruise the city and explore.</p>
+      </div>
+    </a>
+
+    <a href="game-37/index.html" class="featured-card">
+      <img src="game-37/game-37-thumb.png"
+           alt="Outlaw City 2 thumbnail">
+      <div class="featured-info">
+        <span class="featured-label">FEATURED GAME</span>
+        <h3>Outlaw City 2</h3>
+        <p>Return to the city in the next chapter.</p>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="search-area">
+    <h2>All Games</h2>
+    <p class="subtitle">Find your next favourite game.</p>
+    <input
+      type="search"
+      id="gameSearch"
+      placeholder="Search games by name..."
+      autocomplete="off"
+      aria-label="Search games by name"
+    >
+  </div>
+
+  <div class="game-grid" id="gameGrid">
+
+    <a href="game-one/index.html" class="game-card">
+      <img src="game-one/Game-One-Thumb.PNG" alt="Game one thumbnail" class="thumb">
+      <h3>OG-Potato soccer</h3>
+      <p>Win the cup avoid the fryer.</p>
+    </a>
+
+    <a href="game-two/index.html" class="game-card">
+      <img src="game-two/game-two-thumb.png" alt="Game two thumbnail" class="thumb">
+      <h3>Bog and Bounty</h3>
+      <p>Try to summon the secrets of the swamp Bog, Bounty and Crocalrio.</p>
+    </a>
+
+    <a href="game-three/index.html" class="game-card">
+      <img src="game-three/game-three-thumb.png" alt="Game three thumbnail" class="thumb">
+      <h3>Crocalrio</h3>
+      <p>Inspired by Jackson: Save princess Lilia on the hunt through four worlds.</p>
+    </a>
+
+    <a href="game-four/index.html" class="game-card">
+      <img src="game-four/game-four-thumb.png" alt="Game four thumbnail" class="thumb">
+      <h3>Canyon Kicker</h3>
+      <p>Dirtbike stunts and ticks game.</p>
+    </a>
+
+    <a href="game-five/index.html" class="game-card">
+      <img src="game-five/game-five-thumb.png" alt="Game five thumbnail" class="thumb">
+      <h3>Potato soccer premium edition</h3>
+      <p>Potato soccer played better.</p>
+    </a>
+
+    <a href="game-six/index.html" class="game-card">
+      <img src="game-six/game-six-thumb.png" alt="Game six thumbnail" class="thumb">
+      <h3>Neon drift</h3>
+      <p>Drift to survive and drag to win.</p>
+    </a>
+
+    <a href="game-seven/index.html" class="game-card">
+      <img src="game-seven/game-seven-thumb.png" alt="Game seven thumbnail" class="thumb">
+      <h3>G&M Mini Ball</h3>
+      <p>Inspired by George and Maxi: Run, jump, steal and dunk one ball one winner.</p>
+    </a>
+
+    <a href="game-eight/index.html" class="game-card">
+      <img src="game-eight/game-eight.thumb.png" alt="Game eight thumbnail" class="thumb">
+      <h3>Neil the Seal clicker</h3>
+      <p>Click to destroy and wreck everything.</p>
+    </a>
+
+    <a href="game-nine/index.html" class="game-card">
+      <img src="game-nine/game-nine-thumb.png" alt="Game nine thumbnail" class="thumb">
+      <h3>Mech Royal</h3>
+      <p>In a collapsing military base you must fight your way through mechs to find the evil king (lag warning!!!).</p>
+    </a>
+
+    <a href="game-ten/index.html" class="game-card">
+      <img src="game-ten/game-ten-thumb.png" alt="Game ten thumbnail" class="thumb">
+      <h3>Slapshot Golf</h3>
+      <p>Inspired by Ollie: hit and win to design the world's best putter.</p>
+    </a>
+
+    <a href="game-eleven/index.html" class="game-card">
+      <img src="game-eleven/game-eleven-thumb.png" alt="Game eleven thumbnail" class="thumb">
+      <h3>Lunch brawl arena</h3>
+      <p>Fight through all bosses and become king fast food.</p>
+    </a>
+
+    <a href="game-twelve/index.html" class="game-card">
+      <img src="game-twelve/game-twelve-thumb.png" alt="Game twelve thumbnail" class="thumb">
+      <h3>Lockdown</h3>
+      <p>Good luck.</p>
+    </a>
+
+    <a href="game-thirteen/index.html" class="game-card">
+      <img src="game-thirteen/game-thirteen-thumb.png" alt="Game thirteen thumbnail" class="thumb">
+      <h3>Rapid Cars</h3>
+      <p>(MOBILE Friendly) Inspired by Ollie: Bumper cars to the next level.</p>
+    </a>
+
+    <a href="game-fourteen/index.html" class="game-card">
+      <img src="game-fourteen/game-fourteen-thumb.png" alt="Game fourteen thumbnail" class="thumb">
+      <h3>Outlaw City</h3>
+      <p>You live in your car. Cruise the city lobbing bombs at people, cops and buildings.</p>
+    </a>
+
+    <a href="game-fifteen/index.html" class="game-card">
+      <img src="game-fifteen/game-fifteen-thumb.png" alt="Game fifteen thumbnail" class="thumb">
+      <h3>Knockout arena</h3>
+      <p>Be the last one left don't get knocked out.</p>
+    </a>
+
+    <a href="game-seventeen/index.html" class="game-card">
+      <img src="game-seventeen/game-seventeen-thumb.png" alt="Game seventeen thumbnail" class="thumb">
+      <h3>Road Kings</h3>
+      <p>(Mobile Friendly) Become the king of the road.</p>
+    </a>
+
+    <a href="game-eighteen/index.html" class="game-card">
+      <img src="game-eighteen/game-eighteen-thumb.png" alt="Game eighteen thumbnail" class="thumb">
+      <h3>City of Heroes</h3>
+      <p>Defend the city. Master your power. Defeat Baron Blackout.</p>
+    </a>
+
+    <a href="game-sixteen/index.html" class="game-card">
+      <img src="game-sixteen/game-sixteen-thumb.png" alt="Game sixteen thumbnail" class="thumb">
+      <h3>Drag Nation</h3>
+      <p>Made by Bob.</p>
+    </a>
+
+    <a href="game-nineteen/index.html" class="game-card">
+      <img src="game-nineteen/game-nineteen-thumb.png" alt="Game nineteen thumbnail" class="thumb">
+      <h3>Panda fight 3d</h3>
+      <p>Inspired by Jackson (Mobile friendly) Fight to become panda king.</p>
+    </a>
+
+    <a href="game-twenty/index.html" class="game-card">
+      <img src="game-twenty/game-twenty-thumb.png" alt="Game twenty thumbnail" class="thumb">
+      <h3>Marble Master</h3>
+      <p>(Mobile friendly) Play halloween event for exclusive skins.</p>
+    </a>
+
+    <a href="game21/index.html" class="game-card">
+      <img src="game21/game-21-thumb.png" alt="Game 21 thumbnail" class="thumb">
+      <h3>Royale 80</h3>
+      <p>BET. WIN. REPEAT.</p>
+    </a>
+
+    <a href="game-22/index.html" class="game-card">
+      <img src="game-22/game-22-thumb.png" alt="Game 22 thumbnail" class="thumb">
+      <h3>Pitch Legends</h3>
+      <p>(Mobile friendly) Start your career and become best in the world.</p>
+    </a>
+
+    <a href="game-23/index.html" class="game-card">
+      <img src="game-23/game-23-thumb.png" alt="Game 23 thumbnail" class="thumb">
+      <h3>+1 candy speed escape</h3>
+      <p>+1 speed escape with a candy twist.</p>
+    </a>
+
+    <a href="game-24/index.html" class="game-card">
+      <img src="game-24/game-24-thumb.png" alt="Game 24 thumbnail" class="thumb">
+      <h3>Business Tycoon</h3>
+      <p>Own the whole world's economy without any risks.</p>
+    </a>
+
+    <a href="game-25/index.html" class="game-card">
+      <img src="game-25/game-25-thumb.png" alt="Game 25 thumbnail" class="thumb">
+      <h3>Palm Tree Adventure</h3>
+    </a>
+
+    <a href="game-26/index.html" class="game-card">
+      <img src="game-26/game-26-thumb.png" alt="Game 26 thumbnail" class="thumb">
+      <h3>Inspired by Owen: Transformers Metro Siege</h3>
+    </a>
+
+    <a href="game-27/index.html" class="game-card">
+      <img src="game-27/game-27-thumb.png" alt="Game 27 thumbnail" class="thumb">
+      <h3>Inspired by Aadam: Huss Valleys</h3>
+    </a>
+
+    <a href="game-28/index.html" class="game-card">
+      <img src="game-28/game-28-thumb.png" alt="Game 28 thumbnail" class="thumb">
+      <h3>Inspired by Liam: Ride Empire</h3>
+    </a>
+
+    <a href="game-29/index.html" class="game-card">
+      <img src="game-29/game-29-thumb.png" alt="Game 29 thumbnail" class="thumb">
+      <h3>World War: Nuke Alliance</h3>
+    </a>
+
+    <a href="game-30/index.html" class="game-card">
+      <img src="game-30/game-30-thumb.png" alt="Game 30 thumbnail" class="thumb">
+      <h3>Inspired by Aadam: Steal an Egg</h3>
+    </a>
+
+    <a href="game-31/index.html" class="game-card">
+      <img src="game-31/game-31-thumb.png" alt="Game 31 thumbnail" class="thumb">
+      <h3>Sensei Woo</h3>
+    </a>
+
+    <a href="game-32/index.html" class="game-card">
+      <img src="game-32/game-32-thumb.png" alt="Game 32 thumbnail" class="thumb">
+      <h3>Inspired by Arrow: Burger Ball</h3>
+    </a>
+
+    <a href="game-33/index.html" class="game-card">
+      <img src="game-33/game-33-thumb.png" alt="Game 33 thumbnail" class="thumb">
+      <h3>Inspired by Arrow: Backalley Brawl</h3>
+    </a>
+
+    <a href="game-34/index.html" class="game-card">
+      <img src="game-34/game-34-thumb.png" alt="Game 34 thumbnail" class="thumb">
+      <h3>Storm Island Royale</h3>
+    </a>
+
+    <a href="game-35/index.html" class="game-card">
+      <img src="game-35/game-35-thumb.png" alt="Game 35 thumbnail" class="thumb">
+      <h3>Harbor Watch</h3>
+    </a>
+
+    <a href="game-36/index.html" class="game-card">
+      <img src="game-36/game-36-thumb.png" alt="Game 36 thumbnail" class="thumb">
+      <h3>Apex Dirt Rally - Inspired by Hudson</h3>
+    </a>
+
+    <a href="game-37/index.html" class="game-card">
+      <img src="game-37/game-37-thumb.png" alt="Game 37 thumbnail" class="thumb">
+      <h3>Outlaw City 2</h3>
+    </a>
+
+    <a href="game-38/index.html" class="game-card">
+      <img src="game-38/game-38-thumb.png" alt="Game 38 thumbnail" class="thumb">
+      <h3>Back row scroller</h3>
+    </a>
+
+    <a href="game-39/index.html" class="game-card">
+      <img src="game-39/game-39-thumb.png" alt="Game 39 thumbnail" class="thumb">
+      <h3>Inspired by Z boy: Throttle Up</h3>
+    </a>
+
+    <a href="game-40/index.html" class="game-card">
+      <img src="game-40/game-40-thumb.png" alt="Game 40 thumbnail" class="thumb">
+      <h3>Blocking Brawl</h3>
+    </a>
+
+    <a href="game-41/index.html" class="game-card">
+      <img src="game-41/game-41-thumb.png" alt="Game 41 thumbnail" class="thumb">
+      <h3>All Cars</h3>
+    </a>
+
+    <a href="game-42/index.html" class="game-card">
+      <img src="game-42/game-42-thumb.png" alt="Game 42 thumbnail" class="thumb">
+      <h3>Octagon</h3>
+    </a>
+
+  </div>
+
+  <p class="no-results" id="noResults">
+    No games found. Try another name.
   </p>
 
-  <div class="game-grid">
-  <a href="game-one/index.html" class="game-card">
-  <img src="game-one/Game-One-Thumb.PNG" alt="Game one thumbnail" class="thumb">
-  <h3>OG-Potato soccer</h3>
-  <p>Win the cup avoid the fryer.</p>
-</a>
-     <a href="game-two/index.html" class="game-card">
-  <img src="game-two/game-two-thumb.png" alt="Game two thumbnail" class="thumb">
-  <h3>Bog and Bounty</h3>
-  <p>Try to summon the secrets of the swamp Bog, Bounty and Crocalrio.</p>
-</a>
-    <a href="game-three/index.html" class="game-card">
-  <img src="game-three/game-three-thumb.png" alt="Game three thumbnail" class="thumb">
-  <h3>Crocalrio</h3>
-  <p>Inspired by Jackson: Save princess Lilia on the hunt through four worlds.</p>
-</a>
-    <a href="game-four/index.html" class="game-card">
-  <img src="game-four/game-four-thumb.png" alt="Game four thumbnail" class="thumb">
-  <h3>Canyon Kicker</h3>
-  <p>Dirtbike stunts and ticks game.</p>
-</a>
-    <a href="game-five/index.html" class="game-card">
-  <img src="game-five/game-five-thumb.png" alt="Game five thumbnail" class="thumb">
-  <h3>Potato soccer premium edition</h3>
-  <p>Potato soccer played better.</p>
-</a>
-       <a href="game-six/index.html" class="game-card">
-  <img src="game-six/game-six-thumb.png" alt="Game six thumbnail" class="thumb">
-  <h3>Neon drift</h3>
-  <p>Drift to survive and drag to win.</p>
-</a>
-    <a href="game-seven/index.html" class="game-card">
-  <img src="game-seven/game-seven-thumb.png" alt="Game seven thumbnail" class="thumb">
-  <h3>G&M Mini Ball</h3>
-  <p>Inspired by George and Maxi: Run, jump, steal and dunk one ball one winner.</p>
-</a>
-<a href="game-eight/index.html" class="game-card">
-  <img src="game-eight/game-eight.thumb.png" alt="Game eight thumbnail" class="thumb">
-  <h3>Neil the Seal clicker</h3>
-  <p>click to destroy and wreck everything.</p>
-</a>
-    <a href="game-nine/index.html" class="game-card">
-  <img src="game-nine/game-nine-thumb.png" alt="Game nine thumbnail" class="thumb">
-  <h3>Mech Royal</h3>
-  <p>In a collapsing military base you must fight your way through mechs to find the evil king (lag warning!!!).</p>
-</a>
-      <a href="game-ten/index.html" class="game-card">
-  <img src="game-ten/game-ten-thumb.png" alt="Game ten thumbnail" class="thumb">
-  <h3>Slapshot Golf </h3>
-  <p>Inspired by ollie: hit and win to design the worlds best putter.</p>
-</a> 
-  <a href="game-eleven/index.html" class="game-card">
-  <img src="game-eleven/game-eleven-thumb.png" alt="Game eleven thumbnail" class="thumb">
-  <h3>Lunch brawl arena</h3>
-  <p>Fight through all bosses and become king fast food.</p>
-</a> 
-     <a href="game-twelve/index.html" class="game-card">
-  <img src="game-twelve/game-twelve-thumb.png" alt="Game twelve thumbnail" class="thumb">
-  <h3>Lockdown</h3>
-  <p>Good luck.</p>
-</a> 
-      <a href="game-thirteen/index.html" class="game-card">
-  <img src="game-thirteen/game-thirteen-thumb.png" alt="Game thirteen thumbnail" class="thumb">
-  <h3>Rapid Cars</h3>
-  <p>(MOBILE Friendly) Inspired by ollie: Bumper cars to the next level.</p>
-</a> 
-    <a href="game-fourteen/index.html" class="game-card">
-  <img src="game-fourteen/game-fourteen-thumb.png" alt="Game fourteen thumbnail" class="thumb">
-  <h3>Outlaw City</h3>
-  <p>You live in your car. Cruise the city lobbing bombs at people, cops and buildings.</p>
-</a> 
-     <a href="game-fifteen/index.html" class="game-card">
-  <img src="game-fifteen/game-fifteen-thumb.png" alt="Game fifteen thumbnail" class="thumb">
-  <h3>Knockout arena</h3>
-  <p>Be the last one left don't get knocked out.</p>
-</a> 
-    <a href="game-seventeen/index.html" class="game-card">
-  <img src="game-seventeen/game-seventeen-thumb.png" alt="Game seventeen thumbnail" class="thumb">
-  <h3>Road Kings</h3>
-  <p>(Mobile Friendly) Become the king of the road.</p>
-</a> 
-      <a href="game-eighteen/index.html" class="game-card">
-  <img src="game-eighteen/game-eighteen-thumb.png" alt="Game eighteen thumbnail" class="thumb">
-  <h3>City of Heroes</h3>
-  <p>Defend the city. Master your power. Defeat Baron Blackout</p>
-</a> 
-    <a href="game-sixteen/index.html" class="game-card">
-  <img src="game-sixteen/game-sixteen-thumb.png" alt="Game sixteen thumbnail" class="thumb">
-  <h3>Drag Nation</h3>
-  <p>Made by bob.</p>
-</a> 
-     <a href="game-nineteen/index.html" class="game-card">
-  <img src="game-nineteen/game-nineteen-thumb.png" alt="Game nineteen thumbnail" class="thumb">
-  <h3>Panda fight 3d</h3>
-  <p>Inspired by Jackson (Mobile friendly) Fight to become panda king.</p>
-</a> 
-     <a href="game-twenty/index.html" class="game-card">
-  <img src="game-twenty/game-twenty-thumb.png" alt="Game twenty thumbnail" class="thumb">
-  <h3>Marble Master</h3>
-  <p>(Mobile friendly) Play halloween event fir exclusive skins.</p>
-</a> 
-    <a href="game21/index.html" class="game-card">
-  <img src="game21/game-21-thumb.png" alt="Game 21 thumbnail" class="thumb">
-  <h3>Royale 80</h3>
-  <p>(Mobile friendly) BET.WIN.REPEAT.</p>
-</a> 
-      <a href="game-22/index.html" class="game-card">
-  <img src="game-22/game-22-thumb.png" alt="Game 22 thumbnail" class="thumb">
-  <h3>Pitch Legends</h3>
-  <p>(Mobile friendly) Start your career and become best in the world.</p>
-</a> 
-      <a href="game-23/index.html" class="game-card">
-  <img src="game-23/game-23-thumb.png" alt="Game 23 thumbnail" class="thumb">
-  <h3>+1 candy speed escape</h3>
-  <p>+1 speed escape with a candy twist.</p>
-</a> 
-  <a href="game-24/index.html" class="game-card">
-  <img src="game-24/game-24-thumb.png" alt="Game 24 thumbnail" class="thumb">
-  <h3>Business Tycoon</h3>
-  <p>Own the whole worlds economy without any risks.</p>
-</a> 
-     <a href="game-25/index.html" class="game-card">
-  <img src="game-25/game-25-thumb.png" alt="Game 25 thumbnail" class="thumb">
-  <h3>Palm Tree Adventure</h3>
- </a> 
- <a href="game-26/index.html" class="game-card">
-  <img src="game-26/game-26-thumb.png" alt="Game 26 thumbnail" class="thumb">
-  <h3>Inspired by owen: Transformers metro seige</h3>
- </a> 
-     <a href="game-27/index.html" class="game-card">
-  <img src="game-27/game-27-thumb.png" alt="Game 27 thumbnail" class="thumb">
-  <h3>Inspired by Aadam: Huss valleys </h3>
- </a> 
-    <a href="game-28/index.html" class="game-card">
-  <img src="game-28/game-28-thumb.png" alt="Game 28 thumbnail" class="thumb">
-  <h3>Inspired by Liam: Ride empire</h3>
- </a> 
-     <a href="game-29/index.html" class="game-card">
-  <img src="game-29/game-29-thumb.png" alt="Game 29 thumbnail" class="thumb">
-  <h3>World war: Nuke alliance</h3>
- </a> 
-    <a href="game-30/index.html" class="game-card">
-  <img src="game-30/game-30-thumb.png" alt="Game 30 thumbnail" class="thumb">
-  <h3>Inspired by Aadam: Steal an egg </h3>
- </a> 
-       <a href="game-31/index.html" class="game-card">
-  <img src="game-31/game-31-thumb.png" alt="Game 31 thumbnail" class="thumb">
-  <h3>Sensei Woo</h3>
- </a> 
-     <a href="game-32/index.html" class="game-card">
-  <img src="game-32/game-32-thumb.png" alt="Game 32 thumbnail" class="thumb">
-  <h3>Insired by Arrow: Burger Ball</h3>
- </a> 
-       <a href="game-33/index.html" class="game-card">
-  <img src="game-33/game-33-thumb.png" alt="Game 33 thumbnail" class="thumb">
-  <h3>Insired by Arrow: Backalley Brawl</h3>
- </a> 
-    <a href="game-34/index.html" class="game-card">
-  <img src="game-34/game-34-thumb.png" alt="Game 34 thumbnail" class="thumb">
-  <h3>Storm island royale</h3>
- </a> 
-     <a href="game-35/index.html" class="game-card">
-  <img src="game-35/game-35-thumb.png" alt="Game 35 thumbnail" class="thumb">
-  <h3>Harbor watch</h3>
- </a> 
-     <a href="game-36/index.html" class="game-card">
-  <img src="game-36/game-36-thumb.png" alt="Game 36 thumbnail" class="thumb">
-  <h3>Apex Dirt Ralley-Inspired by Hudson</h3>
- </a> 
-      <a href="game-37/index.html" class="game-card">
-  <img src="game-37/game-37-thumb.png" alt="Game 37 thumbnail" class="thumb">
-  <h3>Outlaw City 2</h3>
- </a> 
-      <a href="game-38/index.html" class="game-card">
-  <img src="game-38/game-38-thumb.png" alt="Game 38 thumbnail" class="thumb">
-  <h3>Back row scroller</h3>
- </a> 
-    <a href="game-39/index.html" class="game-card">
-  <img src="game-39/game-39-thumb.png" alt="Game 39 thumbnail" class="thumb">
-  <h3>Inspired by Z boy: Throttle up</h3>
- </a> 
-    <a href="game-40/index.html" class="game-card">
-  <img src="game-40/game-40-thumb.png" alt="Game 40 thumbnail" class="thumb">
-  <h3>Blocking brawl</h3>
- </a> 
-    <a href="game-41/index.html" class="game-card">
-  <img src="game-41/game-41-thumb.png" alt="Game 41 thumbnail" class="thumb">
-  <h3>All cars</h3>
- </a> 
-    <a href="game-42/index.html" class="game-card">
-  <img src="game-42/game-42-thumb.png" alt="Game 42 thumbnail" class="thumb">
-  <h3>Octagon</h3>
- </a> 
-    <footer>Anton's Arcade &mdash; built by a kid, made for everyone.</footer>
+</main>
+
+<footer>
+  Anton's Arcade &mdash; built by a kid, made for everyone.
+</footer>
+
+<script>
+const searchInput = document.getElementById("gameSearch");
+const gameCards = document.querySelectorAll("#gameGrid .game-card");
+const noResults = document.getElementById("noResults");
+
+searchInput.addEventListener("input", function () {
+  const search = this.value.trim().toLowerCase();
+  let visibleCount = 0;
+
+  gameCards.forEach(card => {
+    const gameName = card.querySelector("h3").textContent.toLowerCase();
+    const matches = gameName.includes(search);
+
+    card.style.display = matches ? "" : "none";
+
+    if (matches) visibleCount++;
+  });
+
+  noResults.style.display = visibleCount === 0 ? "block" : "none";
+});
+</script>
 
 </body>
 </html>
